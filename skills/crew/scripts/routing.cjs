@@ -38,7 +38,7 @@ function classify(task){
 function requireValue(value,publicMessage='派工设置不正确，未请求顾问。 / Invalid plan. No requests sent.'){
   if(!value)throw Object.assign(Error(publicMessage),{publicMessage});
 }
-function select(input,providers,effort,evidence,{legacy=false}={}){
+function select(input,providers,effort,evidence,{legacy=false,settings}={}){
   requireValue(!Object.hasOwn(input,'adaptive')||typeof input.adaptive==='boolean');
   requireValue(!Object.hasOwn(input,'workload')||['normal','bulk'].includes(input.workload));
   const {kind:workload,focus}=legacy?{kind:'normal'}:require('./dsh-work.cjs').workload(input,evidence);
@@ -51,6 +51,10 @@ function select(input,providers,effort,evidence,{legacy=false}={}){
   requireValue(['auto','all'].includes(route)&&!(manual&&route==='all'));
   requireValue(!Object.hasOwn(input,'allowPaid')||typeof input.allowPaid==='boolean');
   const allowPaid=input.allowPaid===true;
+  const eligible=available.filter(id=>allowPaid||id!=='dsh');
+  const preferred=!manual&&route==='auto'&&settings?.roles[domain];
+  const first=preferred&&require('./preferences.cjs').ids[preferred];
+  const custom=first&&eligible.includes(first);
   let wanted,reason;
   if(manual){
     const members=input.members;
@@ -59,14 +63,17 @@ function select(input,providers,effort,evidence,{legacy=false}={}){
       '名单含当前主持人、同系列或不可用的顾问。没有发送或代换，请查看 --check。 / The list includes the host, its model family or an unavailable advisor. Nothing sent. Run --check.');
     requireValue(allowPaid||!members.includes('dsh'),'点名名单与禁止按量计费冲突，未发送。 / This selection requires paid access. Nothing sent.');
     wanted=members;reason='manual';
-  }else if(route==='auto'&&workload==='bulk'&&allowPaid&&available.includes('dsh')){
+  }else if(preferred==='host'){
+    wanted=[];reason='host-only';
+  }else if(!custom&&route==='auto'&&workload==='bulk'&&allowPaid&&available.includes('dsh')){
     // Volume by itself is not a reason to spend two subscription calls.
     wanted=['dsh'];reason='bulk';
   }else if(legacy||route==='all'||effort==='deep'){
     wanted=available;
     reason=legacy?'legacy':route==='all'?'all':'complex';
   }else{
-    const [primary,second]=pair[domain].map(id=>id==='claude'&&!available.includes(id)&&available.includes('gpt')?'gpt':id);
+    const regular=pair[domain].map(id=>id==='claude'&&!available.includes(id)&&available.includes('gpt')?'gpt':id);
+    const [primary,second]=custom?[first,...regular.filter(id=>id!==first)]:regular;
     const verify=detected.verify||evidence.required||evidence.count>0||workload==='mixed';
     wanted=[primary];
     if(workload==='mixed')wanted.push(primary==='dsh'?second:'dsh');
@@ -74,8 +81,7 @@ function select(input,providers,effort,evidence,{legacy=false}={}){
     else if(effort==='high'||evidence.required||evidence.count>0)wanted.push(second);
     reason=verify?'check':effort==='high'?'pair':'specialist';
   }
-  const eligible=available.filter(id=>allowPaid||id!=='dsh');
-  if(input.work&&!manual&&route==='auto'&&wanted.filter(id=>eligible.includes(id)).length<2){
+  if(input.work&&!manual&&route==='auto'&&preferred!=='host'&&wanted.filter(id=>eligible.includes(id)).length<2){
     // An independent checker is mandatory. Only a subscription member can be
     // added by this rule and the resulting roster must be confirmed in preview.
     for(const id of pair[domain].concat('gpt','claude','agy')){
@@ -91,16 +97,19 @@ function select(input,providers,effort,evidence,{legacy=false}={}){
     selected=eligible;
     reason='subscription-only';
   }
-  if(!selected.length&&!manual){
+  if(!selected.length&&!manual&&preferred!=='host'){
     const fallback=pair[domain].concat('gpt','agy','claude').find(id=>id!=='dsh'&&eligible.includes(id));
     if(fallback){selected=[fallback];reason='subscription-only';}
   }
   if(!selected.length)reason='host-only';
+  if(custom)selected=[first,...selected.filter(id=>id!==first)];
   return {domain,effort,reason,selected,skipped:available.filter(id=>!selected.includes(id)),
+    ...(preferred?{preference:{advisor:preferred,applied:!!custom||preferred==='host'}}:{}),
     metered:selected.includes('dsh'),evidence,...(workload!=='normal'?{workload}:{})};
 }
 function order(plan,input){
   if(input.members)return input.members.slice();
+  if(plan.preference?.applied)return plan.selected.slice();
   const first=pair[plan.domain][0];
   const lead=plan.selected.includes(first)?first:plan.learning?.chosen;
   return lead?[lead,...plan.selected.filter(id=>id!==lead)]:plan.selected.slice();

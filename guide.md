@@ -16,6 +16,7 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 | 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
 | 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
 | 4 | 全部安装 | 分别写入以上目录 |
+| 5 | [个人设置](preferences.md#中文) | 只调整偏好，不安装 |
 
 直接按回车只做离线自检。安装后新开对话，在项目里 [试一次预览](README.md#中文)。菜单找不到技能时，检查是否选择了当前应用，尤其是 Antigravity 的专属入口。
 
@@ -29,7 +30,7 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 
 ### 看懂用量
 
-想知道“这个项目用了多少”，请查项目用量。想知道“账号还剩多少”，请明确查询余额。后者会联系 [Codex](https://developers.openai.com/codex/app-server/)、AGY 和已配置的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/)。Claude Code 自己的订阅请在客户端输入 `/usage` 查看。
+想知道“这个项目用了多少”，请查项目用量。想知道“账号还剩多少”，请明确查询余额。后者只会联系你在设置中允许的来源，默认包括 [Codex](https://developers.openai.com/codex/app-server/)、AGY 和已配置的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/)。Claude Code 自己的订阅请在客户端输入 `/usage` 查看。
 
 今天和本周按顾问请求发起时的本地日期统计，每周从周一开始。缓存已计入输入，思考已计入输出。缺少回执时用量可能不完整。DeepSeek 费用参考 [公开费率](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)，实际扣费请查账单。
 
@@ -53,6 +54,7 @@ Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alterna
 | 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
 | 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
 | 4 | All three | Each folder above |
+| 5 | [My preferences](preferences.md#english) | Edit preferences without installing |
 
 Press Enter without choosing a number to run an offline check. After installation, open a new chat in a project and [try a preview](README.md#english). If the skills are missing, check that you installed the right entry for your app. Antigravity has its own folder.
 
@@ -66,7 +68,7 @@ Press Enter without choosing a number to run an offline check. After installatio
 
 ### Understand usage
 
-Ask for project usage to see local records. Ask for your remaining balance to query [Codex](https://developers.openai.com/codex/app-server/), AGY and [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/) when configured. For Claude Code’s own subscription, use `/usage` in that app.
+Ask for project usage to see local records. Your balance settings control which providers are contacted. The default sources are [Codex](https://developers.openai.com/codex/app-server/), AGY and [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/) when configured. For Claude Code’s own subscription, use `/usage` in that app.
 
 The start time of each advisor request determines its local day and week. Weeks begin on Monday. Input includes cache hits. Output includes reasoning tokens. Missing receipts can leave totals incomplete. DeepSeek estimates use [published rates](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/). Check your bill for actual charges.
 
@@ -83,6 +85,7 @@ Uninstalling keeps records and backups. To undo a change, use the ID printed at 
 Run these in the extracted folder. Replace `all` with `codex`, `claude` or `agy` to select one app. Replace `UNDO_ID` with your actual ID.
 
 ```text
+node install.cjs settings
 node install.cjs doctor
 node install.cjs install all
 node install.cjs uninstall all
@@ -94,13 +97,13 @@ node install.cjs restore UNDO_ID
 Windows PowerShell
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.0.1.zip
+Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.1.0.zip
 ```
 
 macOS · 将 ZIP 和校验文件放在同一目录 / Keep both files together
 
 ```sh
-shasum -a 256 -c Plugin-crew-quota-v1.0.1.zip.sha256
+shasum -a 256 -c Plugin-crew-quota-v1.1.0.zip.sha256
 ```
 
 **从源码测试和打包 / Test and build from source**

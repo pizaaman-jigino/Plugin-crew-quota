@@ -18,7 +18,7 @@ function sandbox(t){
   const file=(h,skill='crew',name='entry.cjs')=>path.join(home,places[h],skill,'scripts',name);
   function invoke(args,data,opts={}){
     const out=cp.spawnSync(process.execPath,['--require',__filename,...args],{
-      cwd:opts.cwd||cwd,env:{...env,...opts.env},input:data===undefined?'':JSON.stringify(data),encoding:'utf8',
+      cwd:opts.cwd||cwd,env:{...env,...opts.env},input:opts.stdin??(data===undefined?'':JSON.stringify(data)),encoding:'utf8',
       shell:false,windowsHide:true,timeout:30000,maxBuffer:1024*1024});
     if(out.error)throw out.error;
     if(opts.fail){assert.notEqual(out.status,0,'expected rejection');return out.stderr;}
@@ -72,6 +72,23 @@ function intercept(){
     }
     check(opts);const child=new EventEmitter();
     child.stdout=new PassThrough();child.stdin=new PassThrough();child.kill=()=>{};
+    if(mode.startsWith('quota')){
+      assert.deepEqual(args,['usage','--json']);
+      trace('quota-agy');
+      child.stderr=new PassThrough();
+      setImmediate(()=>{
+        if(mode==='quota-ok'){
+          const bucket={remainingFraction:0.72,window:'weekly'};
+          child.stdout.end(JSON.stringify({groups:[{name:'Gemini',buckets:[bucket]},{name:'Claude / GPT',buckets:[bucket]}]}));
+          child.emit('close',0);
+        }else{
+          child.stderr.end('deadline exceeded with test-private-output');
+          child.stdout.end();
+          child.emit('close',1);
+        }
+      });
+      return child;
+    }
     const gpt=path.basename(exe)==='stub-codex';
     const id=gpt?'gpt':args[args.indexOf('--model')+1].startsWith('claude-')?'claude':'agy';
     if(gpt)for(const flag of ['--no-subagents','--ephemeral','--ignore-user-config','--no-read-memories','shell_tool','read-only'])assert.ok(args.includes(flag));
@@ -81,6 +98,11 @@ function intercept(){
     child.stdin.on('data',part=>{got+=part;});
     child.stdin.on('finish',()=>setImmediate(()=>{
       assert.ok(got.length>8);
+      if(mode==='custom'){
+        assert.match(got,/Reply in English/);assert.match(got,/Use a short answer/);
+        assert.match(got,/本轮主责设计与表达/);
+        assert.doesNotMatch(got,/preferences\.json|quotaSources|agySeconds|settingsVersion|settings\.lock/);
+      }
       const content=mode==='work'?JSON.stringify(id==='gpt'?{writes:{title:'春游日记'},checks:{}}:{writes:{},checks:{title:[['has','春游']]}}):'已独立检查';
       const emit=x=>child.stdout.write(JSON.stringify(x)+'\n');
       if(gpt){

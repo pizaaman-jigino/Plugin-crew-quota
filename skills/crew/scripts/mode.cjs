@@ -56,6 +56,8 @@ function checkTurn({run, task}) {
 function checkQuestion(task) {
   if(typeof task!=='string')throw Error();
   const text = task.normalize('NFKC').trim().replace(/[。.!?]+$/u, '').trim();
+  if(/^(?:(?:请|帮我|请帮我)\s*)?(?:(?:crew|quota)\s*)?(?:(?:我的|查看|显示|修改|打开|保存|重置|更改|调整|恢复|配置)(?:我的|个人|默认|团队|协作|用量|额度|派工)?(?:偏好|设置)|个人设置|设置(?:$|[，,。 ]|顾问|分工|协作|配额|额度|用量|\s*AGY)|(?:(?:show|edit|reset|save|change|open|view|update|set) (?:my |personal |crew |quota )?)?(?:settings|preferences)\b|(?:set|change) (?:the )?agy quota (?:wait|timeout)\b)/i.test(text))
+    throw Object.assign(Error(),{publicMessage:'请在本机调整设置，未联系顾问。 / Use local settings. No advisors contacted.'});
   if(/\b(?:preview[ -]only|only (?:a )?preview|do not (?:send|contact|dispatch|call)|don['’]t (?:send|contact|dispatch|call)|no advisor calls?|no (?:external|model) requests?|check (?:my |project )?usage only)\b/i.test(text)||
      /^(?:show|check|view) (?:the |my )?(?:usage|balance|quota)(?: for this project)?$/i.test(text))
     throw Object.assign(Error(),{publicMessage:'仅预览或查询，未联系顾问。 / Preview or query only. No advisors contacted.'});

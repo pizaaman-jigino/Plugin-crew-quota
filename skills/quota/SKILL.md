@@ -1,6 +1,6 @@
 ---
 name: quota
-description: 查看顾问用量、预估费用、采纳情况或账号剩余额度。 Check advisor usage, estimated costs, adoption and remaining account quotas.
+description: 查看顾问用量、费用、采纳与余额，设置统计范围和等待时间。 Check usage, estimates, adoption and balances or set quota preferences.
 ---
 
 # Quota · %%HOST%%
@@ -15,16 +15,24 @@ node "$HOME/%%DIR%%quota.cjs" OPTION
 
 | OPTION | 中文 | English |
 | --- | --- | --- |
-| `--usage --project` | 当前项目，默认选项。末尾可加任务编号。 | Current project, the default. Append a run ID if needed. |
+| `--summary` | 单独输入 %%TRIGGER%% 时按个人偏好查本机记录，默认当前项目。 | Default local summary using the saved scope, initially this project. |
+| `--settings` | 查看或调整用量偏好，操作见下方。 | View or change local quota preferences as described below. |
+| `--usage --project` | 只查当前项目。末尾可加任务编号。 | This project only. Append a run ID if needed. |
 | `--usage` | 本机所有项目的今天和本周，最近一单仍限当前项目。 | All local projects today and this week. The latest run stays scoped to this project. |
 | `--performance --project` | 本项目交付与采纳。 | Deliveries and adoption in this project. |
 | `--performance --all` | 本机所有项目的表现。 | Performance across local projects. |
 | `--list` | 本地列出额度来源。 | List quota sources locally. |
 | `'/quota'` | 仅在明确查账户余额或剩余额度时联网查一次。 | Make one online check only when explicitly asked for account balances or remaining quotas. |
 
-仅最后一项联网，查询 Codex、AGY 和已配置的 DeepSeek 余额，不生成模型回复。AGY 内的 Claude 单列来源。Claude Code 自身额度请用客户端 `/usage` 查看。
+只有明确查余额时才联系允许的来源，不生成模型回复。AGY 内的 Claude 单列来源。Claude Code 自身额度请用客户端 `/usage` 查看。查询 AGY 默认等 45 秒，缺失时按返回的 `reason` 解释，区分本机等待和 AGY 报错，不重试、不推断额度为零。只查本机记录时不联网。
 
-Only the last option contacts providers. It checks Codex, AGY and configured DeepSeek balances without requesting model output. Attribute Claude on AGY to AGY. For Claude Code’s own subscription, use `/usage` there.
+Only an explicit balance request contacts enabled sources. Attribute Claude on AGY to AGY. Use `/usage` in Claude Code for its own subscription. The AGY check waits 45 seconds by default. Use the returned reason to distinguish local timeouts from provider errors. Never retry or treat missing data as zero.
+
+查看和修改设置用 `--settings`，只读 [本机设置说明](../crew/settings.md) 中的步骤。Quota 可改 `quotaScope`、`quotaSources` 和 `agySeconds`。先看 `show`，再预览、确认并保存。不得提交账号信息或密钥。
+
+For `--settings` follow [the local settings steps](../crew/settings.md). Quota can edit `quotaScope`, `quotaSources` and `agySeconds`. Show, preview, confirm and save. Never collect account data or keys.
+
+按用户本次要求或返回的 `language` 和 `style` 回答。 / Follow the user's request, then the returned language and detail preferences.
 
 **报告范围 / Reporting**
 

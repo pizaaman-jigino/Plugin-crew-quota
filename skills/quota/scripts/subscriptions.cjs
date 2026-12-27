@@ -1,8 +1,7 @@
 'use strict';
 
 const cp = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
+const {performance}=require('node:perf_hooks');
 const path = require('node:path');
 
 const cli=require('../../crew/scripts/availability.cjs');
@@ -81,19 +80,50 @@ function agyWindows(result) {
   return windows;
 }
 
-function query(tool, start) {
+const messages=Object.freeze({
+  missing:'未找到 AGY 命令行程序。 / AGY CLI not found.',
+  launch:'未能启动 AGY。 / Could not start AGY.',
+  interrupted:'AGY 通信中断。 / Lost contact with AGY.',
+  upstream:'AGY 报告请求超时。 / AGY reported a request timeout.',
+  login:'AGY 提示需要重新登录。 / Sign in to AGY again.',
+  limited:'AGY 暂时限制了查询次数。 / AGY rate limit reached.',
+  network:'AGY 报告网络连接失败。 / AGY reported a connection failure.',
+  invalid:'无法识别 AGY 返回的额度。 / Could not read the AGY quota response.',
+  empty:'AGY 没有返回可用额度。 / AGY returned no usable quota data.',
+  failed:'AGY 查询未完成。 / AGY quota check failed.'
+});
+function reasonFor(issue,seconds){
+  if(issue==='local'&&Number.isInteger(seconds)&&seconds>=15&&seconds<=300)
+    return '本机等待 AGY 额度已超过 '+seconds+' 秒。 / Timed out locally after '+seconds+' seconds waiting for AGY.';
+  return Object.hasOwn(messages,issue)?messages[issue]:undefined;
+}
+// Examine bounded output on failure only. Return a known category, never CLI text.
+function classify(text,fallback){
+  if(/deadline[_ ]exceeded|timed?[_ -]?out\b|ETIMEDOUT/i.test(text))return 'upstream';
+  if(/too many requests|resource[_ ]exhausted|(?:http|status(?: code)?)\D{0,5}429\b/i.test(text))return 'limited';
+  if(/\bunauthenticated\b|\binvalid_grant\b|not logged in|please (?:log|sign) in|login required/i.test(text))return 'login';
+  if(/ECONN(?:RESET|REFUSED)|ENOTFOUND|no such host|network is unreachable|dial tcp|TLS handshake|connectex:/i.test(text))return 'network';
+  return fallback;
+}
+function query(tool,start,seconds) {
   const rpc = tool === 'codex';
   const args = rpc ? ['app-server', '--listen', 'stdio://'] : ['usage', '--json'];
   const env=cli.environment();
-  const fail = (reason = '额度查询失败，请检查登录状态或稍后再试') => ({ windows: [], reason });
+  const fail = (issue='failed')=>rpc?{windows:[]}:{windows:[],issue,waitSec:seconds,reason:reasonFor(issue,seconds)};
   return new Promise(resolve => {
+    const began=performance.now();
+    function settle(value){
+      if(!rpc)value.elapsedMs=Math.max(0,Math.round(performance.now()-began));
+      resolve(value);
+    }
     let child;
     try {
-      child = start(tool, args, { env, shell: false, windowsHide: true, stdio: [rpc ? 'pipe' : 'ignore', 'pipe', 'ignore'] });
-    } catch { return resolve(fail()); }
-    if (!child) return resolve(fail('未找到已安装的命令行工具'));
-    let buffer = '', bytes = 0, done = false, next = 1;
-    const timer = setTimeout(() => finish(fail('额度查询超时，请稍后再试')), 15000);
+      child=start(tool,args,{env,shell:false,windowsHide:true,stdio:rpc?['pipe','pipe','ignore']:['ignore','pipe','pipe']});
+    } catch { return settle(fail('launch')); }
+    if (!child) return settle(fail('missing'));
+    let buffer='',diagnostic='',bytes=0,done=false,next=1;
+    const timer=setTimeout(()=>finish(fail('local')),rpc?15000:seconds*1000);
+    const failure=code=>fail(rpc?code:classify(diagnostic+'\n'+buffer.slice(0,4096),code));
     function kill() {
       if (child.pid && child.exitCode == null) {
         try { child.kill('SIGKILL'); } catch { /* Only this child. */ }
@@ -107,10 +137,12 @@ function query(tool, start) {
       kill();
       child.stdin?.destroy();
       child.stdout.destroy();
-      resolve(result);
+      child.stderr?.destroy();
+      buffer=diagnostic='';
+      settle(result);
     }
     function complete(windows) {
-      finish(windows.length ? { windows, asOf: new Date().toISOString() } : fail('未返回可用的订阅额度'));
+      finish(windows.length ? { windows, asOf: new Date().toISOString() } : failure('empty'));
     }
     function send(message) { child.stdin.write(JSON.stringify(message) + '\n'); }
     function read(line) {
@@ -124,13 +156,19 @@ function query(tool, start) {
       send({ id: 2, method: 'account/rateLimits/read', params: {} });
     }
     process.once('exit', kill);
-    child.on('error', () => finish(fail()));
+    child.on('error', () => finish(fail('launch')));
+    if(!rpc&&child.stderr){
+      child.stderr.on('error',()=>finish(fail('interrupted')));
+      child.stderr.setEncoding('utf8').on('data',part=>{
+        if(!done&&diagnostic.length<4096)diagnostic+=part.slice(0,4096-diagnostic.length);
+      });
+    }
     child.stdin?.on('error', () => finish(fail()));
-    child.stdout.on('error', () => finish(fail()));
+    child.stdout.on('error', () => finish(fail('interrupted')));
     child.stdout.setEncoding('utf8').on('data', chunk => {
       if (done) return;
       bytes += Buffer.byteLength(chunk);
-      if (bytes > 1024 * 1024) return finish(fail('额度响应过大'));
+      if (bytes > 1024 * 1024) return finish(fail('invalid'));
       buffer += chunk;
       if (!rpc) return;
       const lines = buffer.split('\n');
@@ -139,20 +177,23 @@ function query(tool, start) {
     });
     child.once('close', code => {
       if (done) return;
-      if (code !== 0) return finish(fail());
+      if (code !== 0) return finish(failure('failed'));
       try {
         if (!rpc) return complete(agyWindows(JSON.parse(buffer)));
         read(buffer);
       } catch { /* Never echo CLI output. */ }
-      finish(fail());
+      finish(failure('invalid'));
     });
     if (rpc) {
-      try { send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'plugin_crew_quota', version: '1.0.1' } } }); }
+      try { send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'plugin_crew_quota', version: '1.1.0' } } }); }
       catch { finish(fail()); }
     }
   });
 }
 
 async function codex(start = launch) { return query('codex', start); }
-async function agy(start = launch) { return query('agy', start); }
-module.exports = { codex, agy };
+async function agy(start=launch,seconds=45){
+  if(!Number.isInteger(seconds)||seconds<15||seconds>300)throw Error('Invalid AGY timeout');
+  return query('agy',start,seconds);
+}
+module.exports={codex,agy,reasonFor};

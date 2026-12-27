@@ -13,7 +13,7 @@ function describe(input,plan){
     const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?
       Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
     result.preview=createHash('sha256').update(JSON.stringify(stable({scope,session,input,
-      host:current.host,family:current.family,charges,selected:plan.selected,effort:plan.effort,
+      host:current.host,family:current.family,settings:plan.settingsVersion,charges,selected:plan.selected,effort:plan.effort,
       domain:plan.domain,work:plan.work?.approval}))).digest('hex');
   }
   return result;
@@ -29,6 +29,10 @@ function cli(){
   const [flag,...opts]=process.argv.slice(2);
   host.init([flag,...opts]);
   if(flag==='--session-id')return host.begin();
+  if(flag==='--settings'){
+    host.thread();
+    return require('./preferences.cjs').cli();
+  }
   if(flag==='--check')return require('./roster.cjs').status();
   if(['on','off','status'].includes(flag))return {active:require('./mode.cjs').mode(flag),...host.summary()};
   if(!['--local','--plan','--active','--review'].includes(flag))missing('请使用已安装的 Crew。 / Use the installed Crew skill.');

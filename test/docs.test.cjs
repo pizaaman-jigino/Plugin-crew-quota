@@ -6,7 +6,7 @@ const table=files();
 const read=f=>table.get(f).toString('utf8');
 test('one product name, two complete reading paths, working links and examples',()=>{
   assert.ok(name.startsWith('Plugin-crew-quota-v'));
-  for(const file of ['README.md','guide.md','RELEASES.md','SECURITY.md']){
+  for(const file of ['README.md','guide.md','RELEASES.md','SECURITY.md','preferences.md']){
     const doc=read(file);
     assert.ok(doc.startsWith('# Plugin-crew-quota'));
     const [cn,en]=doc.split('## 中文\n')[1].split('## English\n');
@@ -30,6 +30,9 @@ test('one product name, two complete reading paths, working links and examples',
     assert.ok(home.split('## 中文\n')[1].split('## English\n').every(s=>s.includes(cmd)),cmd);
   }
   assert.ok(read('guide.md').includes(filename+'.sha256'));
+  assert.match(read('skills/crew/settings.md'),/quotaSources/);
+  assert.match(read('skills/quota/SKILL.md'),/--summary/);
+  assert.match(read('skills/crew/SKILL.md'),/--settings/);
 });
 test('installed skill menus contain both languages, live paths and unchanged triggers',t=>{
   const f=sandbox(t);
@@ -52,7 +55,9 @@ test('both languages reject preview and quota commands at dispatch, even with si
   const call=(flag,data,opts={})=>f.enter('claude',flag,data,{env:paid,...opts});
   call('on');
   for(const task of ['只预览，帮我润色一则读书会通知','Preview only. Help me polish a book club invitation.',
-    'Preview-only: check a draft','Show usage for this project','Do not send this request','Don’t contact any advisors']){
+    'Preview-only: check a draft','Show usage for this project','Do not send this request','Don’t contact any advisors',
+    '帮我设置，创意首选 Gemini，设计首选 Claude。','Set my preferences. Prefer Gemini for ideas.',
+    '修改个人设置，编程优先请 Codex','设置，AGY 查额度最多等 90 秒','Set the AGY quota wait to 90 seconds.']){
     const d={task,route:'all',allowPaid:true};
     const {preview}=call('--plan',d);
     const {run}=call('--local',{action:'begin',label:'Preview'});

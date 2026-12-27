@@ -25,7 +25,7 @@ jobs:
           package-manager-cache: false
       - name: Node runtime
         run: node -p "process.platform + '/' + process.arch + ' ' + process.version"
-      - name: 安装、双语说明与升级 · Test install, docs and upgrade
-        run: node --test --test-reporter=spec test/share.test.cjs test/integration.test.cjs test/paths.test.cjs test/flow.test.cjs test/release.test.cjs test/docs.test.cjs test/upgrade.test.cjs
+      - name: 个人偏好、额度、安装与升级 · Test preferences, quotas, setup and upgrades
+        run: node --test --test-reporter=spec test/share.test.cjs test/integration.test.cjs test/paths.test.cjs test/flow.test.cjs test/release.test.cjs test/docs.test.cjs test/upgrade.test.cjs test/settings.test.cjs test/balance.test.cjs
       - name: 校验安装包 · Verify ZIP digest
         run: node release.cjs verify-output

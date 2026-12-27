@@ -124,9 +124,26 @@ async function run(argv){
   ensure(['win32','darwin'].includes(process.platform),'仅支持 Windows 和 macOS。 / Windows and macOS only.');
   require('node:sqlite');
   const all=load(__dirname);
-  if(!argv.length&&process.stdin.isTTY){
-    const rl=require('node:readline/promises').createInterface({input:process.stdin,output:process.stdout});
+  const setup=argv.length===1&&argv[0]==='settings';
+  const winConsole=process.platform==='win32'&&require('node:tty').isatty(0);
+  if(setup||!argv.length&&(winConsole||process.stdin.isTTY)){
+    // Windows console reads are line-buffered. Do not arm a read for the next
+    // prompt before the current answer has been processed.
+    const rl=winConsole?null:require('node:readline').createInterface({input:process.stdin,output:process.stdout});
+    const lines=rl?.[Symbol.asyncIterator]();
+    const ask=async prompt=>{
+      process.stdout.write(prompt);
+      if(winConsole){
+        const buf=Buffer.alloc(1024);
+        const size=fs.readSync(0,buf,0,buf.length,null);
+        ensure(!size||buf[size-1]===10||buf[size-1]===13,'输入过长，已取消。 / Input too long. Cancelled.');
+        return buf.toString('utf8',0,size).trim();
+      }
+      const line=await lines.next();
+      return line.done?'':line.value.trim();
+    };
     try{
+      if(setup)return await require('./lib/settings-menu.cjs').menu(ask);
       console.log([
         'Plugin-crew-quota  ·  安装 / Setup',
         '选择常用的应用。无需管理员权限。',
@@ -136,14 +153,16 @@ async function run(argv){
         '  2  Claude Code',
         '  3  Antigravity',
         '  4  全部安装 / All three',
+        '  5  个人设置（不安装） / My preferences (no install)',
         '',
         '直接按回车只做离线自检。 / Press Enter for an offline check.'
       ].join('\n'));
-      const choice=(await rl.question('请选择 / Choose 1–4   ')).trim();
+      const choice=await ask('请选择 / Choose 1–5   ');
+      if(choice==='5')return await require('./lib/settings-menu.cjs').menu(ask);
       if(!choice)return showCheck(doctor(all));
       ensure(/^[1-4]$/.test(choice),'已取消安装。 / Installation cancelled.');
       argv=['install',[...names,'all'][Number(choice)-1]];
-    }finally{rl.close();}
+    }finally{rl?.close();}
   }
   if(argv.length===0||argv.length===1&&argv[0]==='doctor')return console.log(JSON.stringify(doctor(all),null,2));
   ensure(argv.length===2,'用法见 README.md。 / See README.md for instructions.');
@@ -151,8 +170,10 @@ async function run(argv){
   if(!r.changed)return console.log('无需更改。 / No changes needed.');
   console.log('已更新 '+r.changed+' 个技能目录，记录已保留。请新开对话。\nUpdated '+r.changed+' skill folders. Your records are intact. Start a new chat.');
   console.log('撤回本次变更 / Undo this change\nnode install.cjs restore '+r.undo);
+  if(argv[0]==='install')console.log('可选。重新打开安装器选 5，或在应用里说“设置 Crew”。\nOptional. Reopen setup and choose 5, or ask your app to configure Crew.');
 }
 if(require.main===module)run(process.argv.slice(2)).catch(err=>{
-  console.error(err.code?'无法访问安装文件。请检查权限和文件完整性。 / Cannot access setup files. Check permissions and file integrity.':err.message);process.exitCode=1;
+  console.error(err.code?'无法访问安装文件。请检查权限和文件完整性。 / Cannot access setup files. Check permissions and file integrity.':err.message);
+  process.exitCode=1;
 });
 module.exports={change,doctor,run};
