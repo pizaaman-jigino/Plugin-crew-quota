@@ -1,0 +1,6 @@
+.DS_Store
+.env*
+*.sqlite*
+*.zip
+*.sha256
+node_modules/

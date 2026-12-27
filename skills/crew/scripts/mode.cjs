@@ -1,0 +1,71 @@
+'use strict';
+// A thread switch only. Do not load the project journal, adapters or credentials here.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+
+function mode(action) {
+  if (!['on', 'off', 'status'].includes(action)) throw Error();
+  const id = require('./host.cjs').thread() || '';
+  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) || /^0[-0]+$/.test(id)) {
+    throw Error('missing thread');
+  }
+  const key = createHash('sha256').update('crew-mode-v1/' + id.toLowerCase()).digest('hex');
+  let dir = fs.realpathSync.native(os.homedir());
+  if (!path.isAbsolute(dir) || dir.startsWith('\\\\')) throw Error();
+  for (const part of ['.crew-quota', 'state', 'threads-v1']) {
+    dir = path.join(dir, part);
+    if (action === 'on') {
+      try { fs.mkdirSync(dir, {mode: 0o700}); }
+      catch (e) { if (e.code !== 'EEXIST') throw e; }
+    }
+    const st = fs.lstatSync(dir, {throwIfNoEntry: false});
+    if (!st && action !== 'on') return false;
+    if (!st?.isDirectory() || st.isSymbolicLink()) throw Error();
+  }
+  const file = path.join(dir, key + '.on');
+  const marker = 'crew-v1 ' + key + '\n';
+  if (action === 'on') {
+    try { fs.writeFileSync(file, marker, {flag: 'wx', mode: 0o600}); }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+  }
+  const st = fs.lstatSync(file, {throwIfNoEntry: false});
+  if (!st && action !== 'on') return false;
+  if (!st?.isFile() || st.isSymbolicLink() || st.nlink !== 1) throw Error();
+  if (action === 'off') {
+    fs.unlinkSync(file);
+    return false;
+  }
+  if (st.size !== marker.length || fs.readFileSync(file, 'utf8') !== marker) throw Error();
+  return true;
+}
+
+function requireActive() {
+  try { if (mode('status')) return; } catch {}
+  throw Object.assign(Error(), {publicMessage: '当前对话未开启团队模式或无法确认状态，未发起协作。'});
+}
+
+// The host resolves intent first. Reject literal switches and quota commands
+// here too, in case a control is mistakenly passed as the task itself.
+function checkTurn({run, task}) {
+  requireActive();
+  if (typeof run !== 'string' || !run.trim() || typeof task !== 'string') throw Error();
+  checkQuestion(task);
+}
+function checkQuestion(task) {
+  if(typeof task!=='string')throw Error();
+  const text = task.normalize('NFKC').trim().replace(/[。.!?]+$/u, '').trim();
+  // The retired word and Microsoft Teams are rejection cases only.
+  if (/^[$@/](?:codepet:)?(?:crew|teams?|quota)\b/i.test(text) ||
+      /^[$@/](?:microsoft[\s-]+)?teams?(?:\s|$|[\u3000-\u9fff])/i.test(text) ||
+      /^(?:帮我|请)?(?:查|看|查询|查看|统计|看看)?(?:一下)?(?:(?:本次|这次|今日|今天|本周|这周|这单|本项目|所有项目|全部项目|这个项目|当前项目|全机|本机|各位|各|的)\s*){0,5}(?:团队|顾问|成员|助手)?(?:的)?(?:表现(?:如何|统计|怎么样)?|采纳率|关键纠错(?:次数)?|用量|余额|额度|耗时|费用)$/i.test(text) ||
+      /(?:先别调用|只(?:看|要)?预览|仅预览|先不派工|这次不派工|只看派工|只查用量)/.test(text) ||
+      /^(?:performance|(?:crew|team)\s+(?:performance|stats))$/i.test(text) ||
+      /^(?:(?:crew|team)\s*(?:on|off|status|开启|关闭|状态)|stop (?:crew|team)|(?:请)?(?:开启|打开|关闭|取消|退出|停用|查看)?\s*(?:团队模式|crew|team)(?:状态|开着吗)?|(?:查|查询|查看)?(?:一下)?(?:剩余)?(?:额度|用量|余额))$/i.test(text) ||
+      /^(?:这次|本次|这条|这一条|这轮)?(?:别|不要|禁止)(?:联网|外发|付费|扣费|调用助手)/.test(text)) {
+    throw Object.assign(Error(), {publicMessage: '这是控制指令或单次查询，未发起协作。'});
+  }
+}
+
+module.exports={mode,checkTurn,checkQuestion,requireActive};

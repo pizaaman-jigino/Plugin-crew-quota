@@ -1,0 +1,41 @@
+'use strict';
+const host=require('./host.cjs');
+const {createHash}=require('node:crypto');
+function missing(publicMessage){throw Object.assign(Error(publicMessage),{publicMessage});}
+function describe(input,plan){
+  const current=require('./roster.cjs').status();
+  const charges=plan.metered?plan.dsh?.requests??1:0;
+  const result={...plan,...current,paidRequests:charges};
+  let session;
+  try{session=host.thread();}catch{}
+  if(plan.selected.length&&session){
+    const scope=require('./project.cjs').projectKey(process.cwd());
+    const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?
+      Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+    result.preview=createHash('sha256').update(JSON.stringify(stable({scope,session,input,
+      host:current.host,family:current.family,charges,selected:plan.selected,effort:plan.effort,
+      domain:plan.domain,work:plan.work?.approval}))).digest('hex');
+  }
+  return result;
+}
+function authorize(input,plan,preview){
+  require('./roster.cjs').validate(plan);
+  if(plan.metered&&input.allowPaid!==true)missing('没有本次按量授权，未发出请求。');
+  const active=describe(input,plan);
+  if(!preview||preview!==active.preview)missing('预览缺失或分工已改变，请重新预览后再决定。');
+  return active;
+}
+function cli(){
+  const [flag,...opts]=process.argv.slice(2);
+  host.init([flag,...opts]);
+  if(flag==='--session-id')return host.begin();
+  if(flag==='--check')return require('./roster.cjs').status();
+  if(['on','off','status'].includes(flag))return {active:require('./mode.cjs').mode(flag),...host.summary()};
+  if(!['--local','--plan','--active','--review'].includes(flag))missing('请使用已安装的 crew 技能入口。');
+  if(flag!=='--plan')host.thread();
+  return require('./crew.cjs').main(flag);
+}
+if(require.main===module)Promise.resolve().then(cli).then(x=>console.log(JSON.stringify(x))).catch(err=>{
+  console.error(err.publicMessage||'未完成。请检查会话、权限和输入。不要自动重发。');process.exitCode=1;
+});
+module.exports={describe,authorize};
