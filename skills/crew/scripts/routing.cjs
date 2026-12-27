@@ -35,7 +35,7 @@ function classify(task){
   else domain='general';
   return {domain,verify,needsSources};
 }
-function requireValue(value,publicMessage='派工设置不正确，未请求顾问。'){
+function requireValue(value,publicMessage='派工设置不正确，未请求顾问。 / Invalid plan. No requests sent.'){
   if(!value)throw Object.assign(Error(publicMessage),{publicMessage});
 }
 function select(input,providers,effort,evidence,{legacy=false}={}){
@@ -56,8 +56,8 @@ function select(input,providers,effort,evidence,{legacy=false}={}){
     const members=input.members;
     requireValue(Array.isArray(members)&&members.length>0&&members.length<=known.length&&
       members.every(id=>known.includes(id)&&available.includes(id))&&new Set(members).size===members.length,
-      '名单含当前主持人、同系列或不可用的顾问。没有发送或代换，请查看 --check。');
-    requireValue(allowPaid||!members.includes('dsh'),'点名名单与禁止按量计费冲突，未发送。');
+      '名单含当前主持人、同系列或不可用的顾问。没有发送或代换，请查看 --check。 / The list includes the host, its model family or an unavailable advisor. Nothing sent. Run --check.');
+    requireValue(allowPaid||!members.includes('dsh'),'点名名单与禁止按量计费冲突，未发送。 / This selection requires paid access. Nothing sent.');
     wanted=members;reason='manual';
   }else if(route==='auto'&&workload==='bulk'&&allowPaid&&available.includes('dsh')){
     // Volume by itself is not a reason to spend two subscription calls.

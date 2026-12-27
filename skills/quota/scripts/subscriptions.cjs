@@ -147,7 +147,7 @@ function query(tool, start) {
       finish(fail());
     });
     if (rpc) {
-      try { send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'codepet_quota', version: '1.0.0' } } }); }
+      try { send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'plugin_crew_quota', version: '1.0.1' } } }); }
       catch { finish(fail()); }
     }
   });

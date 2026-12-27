@@ -18,11 +18,11 @@ function brief(input,providers=roster()){
   // Defense in depth for explicit exclusions. The host checks the original request first.
   const text=(task+'\n'+context).normalize('NFKC');
   if(input.allowPaid===true&&/(?:仅|只)(?:限|走|能|用|使用|允许用|允许使用|可用)?(?:现有|已有|我的)?订阅|(?:不要|禁止|别|不)(?:再|用|走|使用)?按量|不用付费|不要花钱|不花钱|免费模式|subscriptions?[- ]only|only use subscriptions?/i.test(text))
-    throw Object.assign(Error(),{publicMessage:'检测到只用订阅的要求，需明确排除按量成员，未发出请求。'});
+    throw Object.assign(Error(),{publicMessage:'检测到只用订阅的要求，需明确排除按量成员，未发出请求。 / Subscriptions only. Exclude paid requests and preview again.'});
   // The host retains source links for verification. Never pass recognizable
   // local paths, private links or contact details as a side channel.
   if(/(?:\/(?:Users|home|private|var|Volumes|tmp|opt|etc|usr)\/|~\/|\bhttps?:\/\/|\bfile:|[a-z]:[\\/]|\\\\[^\\\s]+\\|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b1[3-9]\d{9}\b)/i.test(text))
-    throw Object.assign(Error(),{publicMessage:'请移除链接、个人联系方式和本机路径，公开来源单独放入资料清单。'});
+    throw Object.assign(Error(),{publicMessage:'请移除链接、个人联系方式和本机路径，公开来源单独放入资料清单。 / Remove links, contact details and local paths. List public sources separately.'});
   const known=new Set(['codex','gpt','agy','gemini','claude','opus','sonnet','dsh','deepseek',...providers.map(p=>p.id)]);
   const excluded=/(?:只(?:问|让|用|找|请|调用)|不要(?:问|让|用|找|请|调用)?|不用|别(?:问|让|用|找|请|调用)|禁止(?:问|调用)?|排除|跳过|(?:不许|不准|不能)(?:用|调用)|\b(?:only (?:ask|use|consult)|without|skip|exclude|no|(?:don't|do not) (?:ask|use|consult))\s+)\s*[@$]?([a-z][\w-]*)/ig;
   for(const m of text.matchAll(excluded)){
@@ -47,7 +47,7 @@ function inferEffort(task){
 function prepare(input,providers,smart,history){
   const raw=brief(input,providers);
   if(smart)requireValue(!/^(?:请|帮我)?(?:暂停(?:当前|本地|本机)?(?:任务|验收|检查)|(?:继续|接着|恢复)(?:上次|之前|刚才|原来)的?(?:任务|检查|验收|工作|做)|查看(?:任务|分工)?进度|继续(?:验收|检查)|停止等待)[。！!？?]*$/u.test(input.task.trim()),
-    '请用原任务查看进度、暂停或续做，未发送模型请求。');
+    '请用原任务查看进度、暂停或续做，未发送模型请求。 / Open the original task to check, pause or resume it. Nothing sent.');
   const effort=Object.hasOwn(input,'effort')?input.effort:inferEffort(input.task);
   requireValue(['standard','high','deep'].includes(effort));
   const legacy=!smart&&!controls.some(k=>Object.hasOwn(input,k));
@@ -60,7 +60,7 @@ function prepare(input,providers,smart,history){
     });
   }
   const data=packet.items.length?JSON.stringify({...JSON.parse(raw),sources:packet.items}):raw;
-  requireValue(!packet.items.length||data.length<=12000,'摘要和资料合计过长，请压缩要点后再提交。');
+  requireValue(!packet.items.length||data.length<=12000,'摘要和资料合计过长，请压缩要点后再提交。 / Shorten the summary and source notes.');
   const batches=[];
   requireValue(!Object.hasOwn(input,'dshReview')||typeof input.dshReview==='boolean');
   requireValue(!input.dshReview||plan.metered,'本轮没有选择 DSH，不能附加复核。');
@@ -83,7 +83,7 @@ function prepare(input,providers,smart,history){
   }
   if(Object.hasOwn(input,'work'))requireValue(input.work&&typeof input.work==='object'&&!Array.isArray(input.work)&&
     !input.dshBatches&&!input.dshReview&&plan.selected.length>=2&&input.workload!=='bulk',
-    '分工写稿需要至少两位成员，不能附加批次或二次付费复核。');
+    '分工写稿需要至少两位成员，不能附加批次或二次付费复核。 / Drafting needs two advisors. Omit batches and paid follow-ups.');
   if(!legacy&&plan.metered)plan.dsh=require('./dsh-work.cjs').analyze(input.work?{...input,dshReview:false}:input,plan);
   return {plan,data,batches};
 }
@@ -137,7 +137,7 @@ async function consult(input,all,options={}){
   const providers=roster(all);
   const request=prepare(input,providers,options.smart,options.journal?.history);
   if(input.work){
-    requireValue(options.journal?.prepareWork&&options.requireActive&&options.run,'请先预览分工，再从当前协作对话执行。');
+    requireValue(options.journal?.prepareWork&&options.requireActive&&options.run,'请先预览分工，再从当前协作对话执行。 / Preview first, then use the same chat.');
     request.bundle=options.journal.prepareWork(input,request.plan,brief,providers,options.approval);
     request.plan.work=request.bundle.preview;
   }
@@ -162,7 +162,7 @@ async function dispatch(input,providers,{plan,data,batches,reviewing=false,bundl
   const controller=new AbortController();
   signal=signal?AbortSignal.any([signal,controller.signal]):controller.signal;
   const {effort}=plan;
-  requireValue(plan.evidence.state!=='needed','本题需要公开资料。请先核对原文，资料不可得时明确标记，尚未发出请求。');
+  requireValue(plan.evidence.state!=='needed','本题需要公开资料。请先核对原文，资料不可得时明确标记，尚未发出请求。 / Verify the original sources or report that they are unavailable. Nothing sent.');
   const {withMeter}=require('./meter.cjs');
   // No discovery or even loading an unrelated adapter for a skipped member.
   const models=new Map();
@@ -294,7 +294,7 @@ async function main(flag){
     const onWait=ids=>{
       const names=new Map([['agy','Gemini'],['claude','Claude'],['dsh','DSH'],['gpt','Codex']]);
       const pending=ids.map(id=>names.get(id)||'助手').join('、');
-      console.error('[crew] '+pending+' 有一会儿没传回新进度了。会继续等，也可以说“停止等待”先看已有结果。');
+      console.error('[crew] '+pending+' 仍在等待。可说“停止等待”查看已有结果。 / Still waiting. Say “stop waiting” to see available results.');
     };
     const action=flag==='--review'?review:consult;
     try{return await action(payload,undefined,{run,journal,requireActive:mode?.requireActive,signal:stop.signal,onWait,smart:true,preview:ticket,approval});}

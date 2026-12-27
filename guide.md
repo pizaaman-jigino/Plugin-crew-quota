@@ -1,54 +1,115 @@
-# 安装、顾问和恢复
+# Plugin-crew-quota · 安装指南 / Setup
 
-## 不熟悉命令行时
+[中文](#中文) · [English](#english) · [首页 / Home](README.md) · [隐私 / Privacy](SECURITY.md)
 
-先确认下载文件来自项目发布页，完整解压。按 README 的方法打开安装程序。数字 1 对应 Codex，2 是 Claude Code，3 是 Antigravity，4 是三个入口。按回车查看自检结果。安装前看到 absent 表示该入口尚未安装。current 表示已安装且文件相符。protected 表示同名文件需要保留，different 表示其他受管理版本。
+## 中文
 
-若系统策略阻止运行，先找电脑管理员或核实来源。不要为安装本工具关闭系统保护。
+### 安装与自检
 
-## 在终端操作
+准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能的应用。请从 [发布页](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) 下载带项目名的 ZIP，完整解压。网页聊天窗口无法运行这些本地脚本。
 
-在解压目录打开 PowerShell 或终端，按需执行其中一条。
+Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也可以在解压目录的终端运行 `node install.cjs`。无需管理员权限。安装器不会替你登录或安装顾问程序。
 
-~~~text
-node install.cjs doctor
-node install.cjs install codex
-node install.cjs install claude
-node install.cjs install agy
-node install.cjs install all
-~~~
-
-只装对应应用就能在其中主持。安装程序将 crew 和 quota 放到个人技能目录。请检查新对话中能否看到两个名字。
-
-| 主平台 | 个人技能目录 | 识别方式 |
+| 选项 | 主平台 | 技能目录 |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` | 入口和当前对话 ID 一致才启用 |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | 技能展开的当前会话号。自定义模型服务需要另外确认模型 |
-| [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` | 专属入口优先。首次使用生成独立临时编号，每轮核对模型系列 |
+| 1 | [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` |
+| 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
+| 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
+| 4 | 全部安装 | 分别写入以上目录 |
 
-如果 AGY 发现共享目录里的 Codex 入口，请执行 `node install.cjs install agy` 后重新打开应用。使用非默认配置目录、其他工具嵌套启动、会话号缺失或只装网页端可能导致识别失败。请从对应的原生应用单独打开。不要伪造环境变量。
+直接按回车只做离线自检。安装后新开对话，在项目里 [试一次预览](README.md#中文)。菜单找不到技能时，检查是否选择了当前应用，尤其是 Antigravity 的专属入口。
 
-## 需要谁就准备谁
+### 选择顾问
 
-- 只用本地检查时无需顾问。向 [Antigravity CLI](https://antigravity.google/docs/cli/reference/) 的 Gemini 或 Claude 请教前，确保本机安装 agy 并完成本人登录。可在本地运行 `agy models` 查看可用模型。本工具使用固定型号，实际可用性取决于版本、地区和订阅。对应型号不存在时会停止，不改用其他模型。两者可能共用同一平台额度。AGY 自己主持时整个 AGY 顾问入口停用。
-- 请 Codex 做顾问时，使用支持 [Codex 非交互模式](https://developers.openai.com/codex/noninteractive/) 的新版本，在本机通过 ChatGPT 账号登录。仅识别标准位置的原生可执行文件，拒绝仅 API 密钥登录和项目里的脚本。预览显示已发现不保证订阅、登录或模型仍然可用。
-- 可选 DeepSeek 用官方 HTTPS 接口，不需要 DSH CLI。只在你希望按量使用时，借助本机可信的密钥管理工具向启动的主应用注入专用环境变量 `CREW_DEEPSEEK_API_KEY`。请勿写入项目、对话、Git 或命令历史。移除变量并重启宿主即可停用。打开调试日志时可能拒绝使用。只有同意按量、预览列出 dsh 和确认本次派工后才允许调用生成接口。
-- 自检只查安装目录。要看本次分工，请在主平台输入 crew 的「只预览」指令。明确询问账户余额时 quota 会读取 [Codex 额度](https://developers.openai.com/codex/app-server/)、AGY 额度和已配置的 [DeepSeek 余额](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/)。Claude Code 自己的额度请用其 `/usage`。DeepSeek 估价参照 [官方价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)，缓存和思考不重复累加。
+- **Codex 主持**时，可请 Gemini 或 Claude。两者通过 [Antigravity CLI](https://antigravity.google/docs/cli/reference/) 接入，须先登录。用 `agy models` 核对可用型号，两个模型可能共用平台额度。
+- **Claude Code 主持**时，可请 Gemini 或 Codex。AGY 中的 Claude 也会排除。
+- **Antigravity 主持**时，整个 AGY 顾问通道停用。当前模型是 Gemini 或 Claude 时，可请 Codex。若是 GPT，Codex 也会排除。模型不明时请先确认。
+- 要请 **Codex** 做顾问，请用 ChatGPT 账号登录支持 [非交互模式](https://developers.openai.com/codex/noninteractive/) 的本机 Codex。仅 API 密钥登录不适用。检查只识别标准位置的本机程序，发现程序不代表账号有可用额度。
+- **DeepSeek** 可选。用本机可信的密钥管理工具为主应用提供环境变量 `CREW_DEEPSEEK_API_KEY`，再重启应用。调用前检查计划中的次数，只授权你需要的请求。移除变量并重启即可停用。不要把密钥发到对话里。
 
-## 更换、卸载和撤销
+### 看懂用量
 
-重复安装相同版本不会重置记录。替换受管理的版本前，安装程序先检查文件是否改过，原文件移到 `~/.crew-quota/archives/`。发现同名的其他插件、链接、手动修改或目录异常时，先停止并核对原文件，不要强行覆盖。
+想知道“这个项目用了多少”，请查项目用量。想知道“账号还剩多少”，请明确查询余额。后者会联系 [Codex](https://developers.openai.com/codex/app-server/)、AGY 和已配置的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/)。Claude Code 自己的订阅请在客户端输入 `/usage` 查看。
 
-~~~text
-node install.cjs uninstall agy
+今天和本周按顾问请求发起时的本地日期统计，每周从周一开始。缓存已计入输入，思考已计入输出。缺少回执时用量可能不完整。DeepSeek 费用参考 [公开费率](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)，实际扣费请查账单。
+
+### 更新与撤回
+
+升级时重新安装原来选过的入口。已有目录会先检查再归档。自检显示 `current` 表示已是当前版本，`absent` 表示未安装，`different` 表示其他受管理版本，`protected` 表示需要保留现有文件。请先核对并备份改动，避免强行覆盖。
+
+卸载保留记录和备份。想撤回一次变更，请用该次输出的编号。后续有编辑时恢复会停止。具体命令见 [命令表](#commands)。
+
+## English
+
+### Install and check
+
+You need [Node.js 24 LTS](https://nodejs.org/) and at least one supported local app. Download the ZIP named after this project from [Releases](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) and extract it. A web chat alone cannot run these scripts.
+
+Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alternatively, run `node install.cjs` from the extracted folder. The installer runs under your account without administrator access. You install and sign in to each advisor app separately.
+
+| Option | Host app | Skills folder |
+| --- | --- | --- |
+| 1 | [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` |
+| 2 | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` |
+| 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
+| 4 | All three | Each folder above |
+
+Press Enter without choosing a number to run an offline check. After installation, open a new chat in a project and [try a preview](README.md#english). If the skills are missing, check that you installed the right entry for your app. Antigravity has its own folder.
+
+### Choose advisors
+
+- **Codex as host** can ask Gemini or Claude through the [Antigravity CLI](https://antigravity.google/docs/cli/reference/). Sign in and run `agy models` to check availability. Both models may share a quota.
+- **Claude Code as host** can ask Gemini or Codex. Crew also excludes Claude served through AGY.
+- **Antigravity as host** disables the AGY advisor channel. With Gemini or Claude active, you can ask Codex. With GPT active, Crew excludes Codex too. Confirm the active model if prompted.
+- To invite **Codex**, sign in with a ChatGPT account on a version that supports [non-interactive mode](https://developers.openai.com/codex/noninteractive/). API-key-only sign-in is unsupported. The check looks for native programs in standard locations. It cannot confirm your remaining quota.
+- **DeepSeek** is optional. Use a trusted local secret manager to set `CREW_DEEPSEEK_API_KEY` for the host app, then restart the app. Review the number of requests before approving. Remove the variable and restart to disable access. Keep keys out of chat.
+
+### Understand usage
+
+Ask for project usage to see local records. Ask for your remaining balance to query [Codex](https://developers.openai.com/codex/app-server/), AGY and [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/) when configured. For Claude Code’s own subscription, use `/usage` in that app.
+
+The start time of each advisor request determines its local day and week. Weeks begin on Monday. Input includes cache hits. Output includes reasoning tokens. Missing receipts can leave totals incomplete. DeepSeek estimates use [published rates](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/). Check your bill for actual charges.
+
+### Update or undo
+
+Reinstall the same entries to update. The installer checks existing files before archiving them. The offline check reports `current` for a match, `absent` for a missing entry, `different` for a different managed version and `protected` for files that need review. Back up any edits before proceeding.
+
+Uninstalling keeps records and backups. To undo a change, use the ID printed at the time. Restore stops if files have changed since then. See [Commands](#commands).
+
+## Commands
+
+在解压目录运行。单独安装或卸载时，将 `all` 换成 `codex`、`claude` 或 `agy`。把 `UNDO_ID` 换成实际编号。
+
+Run these in the extracted folder. Replace `all` with `codex`, `claude` or `agy` to select one app. Replace `UNDO_ID` with your actual ID.
+
+```text
+node install.cjs doctor
+node install.cjs install all
 node install.cjs uninstall all
-node install.cjs restore 上一次输出的撤回编号
-~~~
+node install.cjs restore UNDO_ID
+```
 
-每次变更显示自己的撤回编号。恢复只适用于与变更后状态相同的目录，不能覆盖后续编辑。卸载只移动受管理的技能文件，保留本地数据。若要彻底清除本工具数据，先卸载并退出所有入口，确认不再需要账本、项目备份和撤回功能，再自行处理个人目录下的 `.crew-quota`。不要删除存放其他技能的目录。
+**下载校验 / Verify a download**
 
-## 核对下载
+Windows PowerShell
 
-在 Windows 使用 `Get-FileHash -Algorithm SHA256 .\Crew-Quota-v1.0.0.zip`。在 macOS 把校验文件与 ZIP 放在一起，在该目录执行 `shasum -a 256 -c Crew-Quota-v1.0.0.zip.sha256`。核对发布页中的校验值。哈希只能证明内容与给定文件一致。
+```powershell
+Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.0.1.zip
+```
 
-源码仓库包含离线测试和可复现打包脚本。使用 Node.js 24 执行 `node --test test/share.test.cjs test/integration.test.cjs test/paths.test.cjs test/flow.test.cjs test/release.test.cjs`，再用 `node release.cjs dist` 生成相同内容的 ZIP。
+macOS · 将 ZIP 和校验文件放在同一目录 / Keep both files together
+
+```sh
+shasum -a 256 -c Plugin-crew-quota-v1.0.1.zip.sha256
+```
+
+**从源码测试和打包 / Test and build from source**
+
+以下两条命令在源码仓库中运行。安装包不含测试文件。
+
+Run these two commands in the source repository. The installer ZIP omits the test files.
+
+```sh
+node --test test/*.test.cjs
+node release.cjs dist
+```

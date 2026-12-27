@@ -43,7 +43,7 @@ function mode(action) {
 
 function requireActive() {
   try { if (mode('status')) return; } catch {}
-  throw Object.assign(Error(), {publicMessage: '当前对话未开启团队模式或无法确认状态，未发起协作。'});
+  throw Object.assign(Error(), {publicMessage: '当前对话未开启团队模式或无法确认状态，未发起协作。 / Crew is off or the chat is unverified. No requests sent.'});
 }
 
 // The host resolves intent first. Reject literal switches and quota commands
@@ -56,6 +56,9 @@ function checkTurn({run, task}) {
 function checkQuestion(task) {
   if(typeof task!=='string')throw Error();
   const text = task.normalize('NFKC').trim().replace(/[。.!?]+$/u, '').trim();
+  if(/\b(?:preview[ -]only|only (?:a )?preview|do not (?:send|contact|dispatch|call)|don['’]t (?:send|contact|dispatch|call)|no advisor calls?|no (?:external|model) requests?|check (?:my |project )?usage only)\b/i.test(text)||
+     /^(?:show|check|view) (?:the |my )?(?:usage|balance|quota)(?: for this project)?$/i.test(text))
+    throw Object.assign(Error(),{publicMessage:'仅预览或查询，未联系顾问。 / Preview or query only. No advisors contacted.'});
   // The retired word and Microsoft Teams are rejection cases only.
   if (/^[$@/](?:codepet:)?(?:crew|teams?|quota)\b/i.test(text) ||
       /^[$@/](?:microsoft[\s-]+)?teams?(?:\s|$|[\u3000-\u9fff])/i.test(text) ||
@@ -64,7 +67,7 @@ function checkQuestion(task) {
       /^(?:performance|(?:crew|team)\s+(?:performance|stats))$/i.test(text) ||
       /^(?:(?:crew|team)\s*(?:on|off|status|开启|关闭|状态)|stop (?:crew|team)|(?:请)?(?:开启|打开|关闭|取消|退出|停用|查看)?\s*(?:团队模式|crew|team)(?:状态|开着吗)?|(?:查|查询|查看)?(?:一下)?(?:剩余)?(?:额度|用量|余额))$/i.test(text) ||
       /^(?:这次|本次|这条|这一条|这轮)?(?:别|不要|禁止)(?:联网|外发|付费|扣费|调用助手)/.test(text)) {
-    throw Object.assign(Error(), {publicMessage: '这是控制指令或单次查询，未发起协作。'});
+    throw Object.assign(Error(), {publicMessage: '这是控制指令或单次查询，未发起协作。 / Control or query only. No advisors contacted.'});
   }
 }
 

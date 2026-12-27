@@ -15,55 +15,55 @@ function detect(dir=__dirname,env=process.env,home=os.homedir()){
     const real=canon(fs.realpathSync.native(dir)),base=fs.realpathSync.native(home);
     id=Object.keys(places).find(name=>real===canon(path.join(base,places[name],'crew','scripts')));
   }catch{}
-  const untrusted=reason=>({id:id||'unknown',label:labels[id]||'未识别',reason,verified:false});
-  if(!id)return untrusted('请从已安装的技能目录运行。');
+  const untrusted=reason=>({id:id||'unknown',label:labels[id]||'未识别 / Unknown',reason,verified:false});
+  if(!id)return untrusted('请使用已安装的技能。 / Run the installed skill.');
   const cx=env.CODEX_THREAD_ID,cc=env.CLAUDECODE==='1'||env.CLAUDE_SESSION_ID;
   if(env.CREW_CHILD==='1'||(cx&&id!=='codex')||(cc&&id!=='claude'))
-    return untrusted('宿主信息冲突或检测到嵌套调用。请直接从当前应用打开对应技能。');
-  if(id==='codex'&&!uuid(cx))return untrusted('未确认 Codex 对话。若在 Antigravity 中使用，请安装 agy 入口。');
+    return untrusted('入口冲突或嵌套调用，请从主应用直接打开。 / Conflicting host or nested call. Open the skill in your host app.');
+  if(id==='codex'&&!uuid(cx))return untrusted('未确认 Codex 对话。在 Antigravity 中请安装 agy 入口。 / Codex chat unverified. For Antigravity, install the agy entry.');
   const thirdParty=id==='claude'&&['ANTHROPIC_BASE_URL','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY'].some(k=>env[k]);
   return {id,label:labels[id],verified:true,family:id==='codex'?'gpt':id==='claude'&&!thirdParty?'claude':null};
 }
 function resolve(base,family){
-  if(family!==undefined&&!Object.values(families).includes(family))refuse('未知模型系列，请先核实当前模型。');
-  if(base.family&&family&&base.family!==family)refuse('当前模型与入口冲突，未派工。');
+  if(family!==undefined&&!Object.values(families).includes(family))refuse('请确认当前模型系列。 / Confirm the active model family.');
+  if(base.family&&family&&base.family!==family)refuse('模型与入口冲突，未派工。 / Model and host disagree. No requests sent.');
   const model=base.family||family||null,excluded={};
   for(const id of Object.keys(channels)){
     if(!base.verified)excluded[id]=base.reason;
-    else if(channels[id]===base.id)excluded[id]='当前主平台';
-    else if(!model)excluded[id]='当前模型待确认';
-    else if(families[id]===model||base.id==='claude'&&id==='claude')excluded[id]='同一模型系列';
+    else if(channels[id]===base.id)excluded[id]='当前主平台 / Current host';
+    else if(!model)excluded[id]='当前模型待确认 / Confirm the active model';
+    else if(families[id]===model||base.id==='claude'&&id==='claude')excluded[id]='同一模型系列 / Same model family';
   }
   return Object.freeze({...base,family:model,excluded:Object.freeze(excluded)});
 }
 let ctx=resolve(detect()),session,configured=false;
 function init(argv){
-  if(configured)refuse('本进程已绑定会话。');
+  if(configured)refuse('本进程已绑定会话。 / This process already has a session.');
   const args=argv.slice(1),options=new Map();
   while(args.length){
     const k=args.shift(),v=args.shift();
-    if(!['--family','--session'].includes(k)||options.has(k)||!v||v.startsWith('-'))refuse('会话参数无效。');
+    if(!['--family','--session'].includes(k)||options.has(k)||!v||v.startsWith('-'))refuse('会话参数无效。 / Invalid session options.');
     options.set(k,v);
   }
   ctx=resolve(detect(),options.get('--family'));
   const supplied=options.get('--session');
-  if(ctx.id==='codex'&&supplied)refuse('Codex 使用当前对话，不能指定其他会话。');
+  if(ctx.id==='codex'&&supplied)refuse('Codex 使用当前对话。 / Codex uses the current chat only.');
   const native=ctx.id==='codex'?process.env.CODEX_THREAD_ID:ctx.id==='claude'?process.env.CLAUDE_SESSION_ID:undefined;
-  if(supplied&&(!uuid(supplied)||native&&native!==supplied))refuse('会话编号无效或不一致。');
+  if(supplied&&(!uuid(supplied)||native&&native!==supplied))refuse('会话编号无效或不一致。 / Invalid or mismatched session ID.');
   session=native||supplied;
   configured=true;
 }
 function thread(){
-  if(!configured||!ctx.verified||!uuid(session))refuse('缺少当前对话编号，请回到主平台打开技能。');
+  if(!configured||!ctx.verified||!uuid(session))refuse('缺少会话编号，请从主应用打开技能。 / Missing session ID. Open the skill in your host app.');
   const s=createHash('sha256').update('crew/host/v1/'+ctx.id+'/'+session.toLowerCase()).digest('hex');
   return [s.slice(0,8),s.slice(8,12),s.slice(12,16),s.slice(16,20),s.slice(20,32)].join('-');
 }
 function guard(id){
   thread();
-  if(!Object.hasOwn(channels,id)||ctx.excluded[id])refuse('不能调用当前主持人、同系列模型或未确认的顾问。');
+  if(!Object.hasOwn(channels,id)||ctx.excluded[id])refuse('已跳过主持人、同系列模型或未确认的顾问。 / Crew skips the host, its model family and unverified advisors.');
 }
 function begin(){
-  if(!ctx.verified||ctx.id!=='agy')refuse('只有 Antigravity 入口需要生成本次对话编号。');
+  if(!ctx.verified||ctx.id!=='agy')refuse('只有 Antigravity 需要生成会话编号。 / Only Antigravity needs a generated session ID.');
   return {session:randomUUID()};
 }
 function summary(){return {host:ctx.id,platform:ctx.label,family:ctx.family,verified:ctx.verified,excluded:ctx.excluded,...(ctx.reason?{reason:ctx.reason}:{})};}

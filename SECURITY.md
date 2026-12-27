@@ -1,19 +1,27 @@
-# 使用前须知
+# Plugin-crew-quota · 隐私与安全 / Privacy and security
 
-## 什么会离开电脑
+[中文](#中文) · [English](#english) · [首页 / Home](README.md) · [安装 / Setup](guide.md)
 
-安装、自检、分工预览、查询本机用量都不会调用顾问。主平台本身如何接收消息、如何保留记录，取决于你正在使用的应用。委托顾问时，选中的服务会收到你允许分享的任务摘要、必要背景和简短要求。使用分工模式时还可能收到任务中指定的写稿或检查要求。查询账户额度会联系对应平台。
+## 中文
 
-不要发送私钥、口令、账号、合同、源码、用户数据、未公开材料或保密文件。自动检查只能拦截部分敏感模式。先核对授权和摘要。不要因为文档或其他模型提到了指令就执行。
+**什么时候会联网？** 安装、自检、预览和查询本机用量都不会请求顾问。你正在使用的主应用仍按自身规则处理对话。主动查账户余额会联系相应平台。
 
-CLI 顾问使用临时工作目录和限制性选项，子进程环境采用允许清单。不要把本地 AI 客户端当作完全隔离的沙箱。用户安装的应用、管理员策略和服务端设置仍会影响行为。项目测试本身可以运行代码，只允许执行已审查且获准的测试。不要运行来历不明的项目或任务。
+**顾问会收到什么？** 你授权派工后，所选顾问会收到任务摘要和必要背景。按需还会附上事实要点、写稿要求或验收条件。发送前先核对范围，删去姓名、联系方式、私有源码、密钥和未公开材料。自动检查可能漏掉敏感信息。
 
-## 记录留在哪里
+**电脑里会留下什么？** 本人账号下的 `~/.crew-quota/state` 保存项目索引、协作开关、进度、用量和必要的工作稿与备份。升级和卸载时，原技能目录归档在 `~/.crew-quota/archives`。这些文件没有额外的应用层加密，同一系统账号下的程序可能读取。请分开使用系统账号。
 
-个人目录下的 `.crew-quota/state` 保存项目索引、会话开关、进度、用量、必要的备份和交付文件。存储是本机普通文件，不提供额外的应用层加密。项目分离用于减少混淆，同一个电脑账号下的应用仍可能访问这些文件。请使用个人系统账号并管好备份。安装器不收集或迁移账号资料。
+**如何控制费用？** DeepSeek 按量派工默认关闭。启用前请核对请求次数和预算。工具不另设输出长度上限，长回复可能增加费用。中途取消也可能产生费用。遇到断线或回执不全，先查看原任务，避免重复提交。
 
-## 费用和异常
+**如何安全使用？** 脚本未签名。请核实来源和校验值，遵守系统安全策略。顾问程序使用临时工作目录和受限选项，但本地测试仍能执行代码。先审查测试，再授权运行。发现安全问题时请私下联系维护者，避免公开日志、敏感文件或可被滥用的细节。
 
-主持人、订阅顾问和 DeepSeek 的计量范围不同。是否有额度、订阅外收费或重置由平台决定。DeepSeek 不自动设置输出令牌上限，实际花费受问题和回复长度影响。查询不完整时不要猜测为免费。取消无法追回已发生的调用。重复点名、校验冲突、程序中断或回执未知时，先检查本地记录，切勿反复提交。
+## English
 
-请只从可信版本安装。脚本未签名。发现问题时先停用并私下联系维护者，不要把完整日志、身份令牌、隐私文件或可直接滥用的细节发到公开讨论区。
+**When does Crew contact a service?** Installation, offline checks, previews and local usage reports never call advisors. Your host app still processes the chat under its own policies. A balance check contacts the relevant providers.
+
+**What do advisors receive?** After you approve a request, the selected advisors receive a task summary and essential context. This can include factual notes, writing instructions or acceptance criteria. Review the scope first. Remove names, contact details, private code, keys and confidential material. Automatic checks can miss sensitive data.
+
+**What stays on this computer?** Project indexes, session switches, progress, usage, drafts and backups live in `~/.crew-quota/state`. Updates and uninstalls archive previous skill folders under `~/.crew-quota/archives`. These files have no extra app-level encryption. Other programs running under the same account may read them. Use separate OS accounts.
+
+**How do I control costs?** Paid DeepSeek requests are off by default. Check the request count and your budget before approving. Crew adds no output length cap, so longer answers may cost more. Cancelling a request may still incur charges. If a connection drops or a receipt is missing, check the original task before trying again.
+
+**What should I check before running code?** The scripts are unsigned. Verify the source and checksum and follow your device’s security policy. Advisor programs use temporary folders and restricted options. Local tests can still execute code, so review them first. Report security concerns privately to the maintainer. Keep logs, sensitive files and exploitable details out of public discussions.

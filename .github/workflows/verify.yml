@@ -1,4 +1,4 @@
-name: Desktop verification
+name: 桌面验收 · Desktop verification
 on:
   workflow_dispatch:
 permissions:
@@ -12,17 +12,20 @@ jobs:
       matrix:
         os: [windows-2025, macos-15, macos-15-intel]
     timeout-minutes: 6
+    env:
+      CQ_RELEASE_CHECK: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Node runtime
         run: node -p "process.platform + '/' + process.arch + ' ' + process.version"
-      - name: Verify isolated installs, routing, acceptance, metering and real ZIP extraction
-        run: node --test --test-reporter=spec test/share.test.cjs test/integration.test.cjs test/paths.test.cjs test/flow.test.cjs test/release.test.cjs
-      - name: Compute reproducible ZIP digest
+      - name: 安装、双语说明与升级 · Test install, docs and upgrade
+        run: node --test --test-reporter=spec test/share.test.cjs test/integration.test.cjs test/paths.test.cjs test/flow.test.cjs test/release.test.cjs test/docs.test.cjs test/upgrade.test.cjs
+      - name: 校验安装包 · Verify ZIP digest
         run: node release.cjs verify-output

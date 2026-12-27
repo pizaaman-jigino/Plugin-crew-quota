@@ -20,9 +20,9 @@ function describe(input,plan){
 }
 function authorize(input,plan,preview){
   require('./roster.cjs').validate(plan);
-  if(plan.metered&&input.allowPaid!==true)missing('没有本次按量授权，未发出请求。');
+  if(plan.metered&&input.allowPaid!==true)missing('未获按量授权，未发送。 / Paid request blocked. Approval required.');
   const active=describe(input,plan);
-  if(!preview||preview!==active.preview)missing('预览缺失或分工已改变，请重新预览后再决定。');
+  if(!preview||preview!==active.preview)missing('预览缺失或分工有变，请重新预览。 / Missing or changed plan. Preview again.');
   return active;
 }
 function cli(){
@@ -31,11 +31,11 @@ function cli(){
   if(flag==='--session-id')return host.begin();
   if(flag==='--check')return require('./roster.cjs').status();
   if(['on','off','status'].includes(flag))return {active:require('./mode.cjs').mode(flag),...host.summary()};
-  if(!['--local','--plan','--active','--review'].includes(flag))missing('请使用已安装的 crew 技能入口。');
+  if(!['--local','--plan','--active','--review'].includes(flag))missing('请使用已安装的 Crew。 / Use the installed Crew skill.');
   if(flag!=='--plan')host.thread();
   return require('./crew.cjs').main(flag);
 }
 if(require.main===module)Promise.resolve().then(cli).then(x=>console.log(JSON.stringify(x))).catch(err=>{
-  console.error(err.publicMessage||'未完成。请检查会话、权限和输入。不要自动重发。');process.exitCode=1;
+  console.error(err.publicMessage||'请检查会话、权限和输入，勿自动重发。 / Check the session, permissions and input. Do not resend automatically.');process.exitCode=1;
 });
 module.exports={describe,authorize};

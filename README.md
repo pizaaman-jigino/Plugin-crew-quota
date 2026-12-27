@@ -1,49 +1,51 @@
-# Crew + Quota
+# Plugin-crew-quota
 
-让你正在使用的 AI 主持工作，按需要请其他助手出主意、交叉检查，再核对这次用了多少。支持 Windows、Apple 芯片和 Intel Mac。中文说明，运行时无需安装 npm 依赖。
+[中文](#中文) · [English](#english)　|　[下载 ZIP · Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.0.1/Plugin-crew-quota-v1.0.1.zip)　|　[安装指南 · Setup](guide.md)　|　[隐私 · Privacy](SECURITY.md)
 
-**第一次用？** 下载 [最新发布页](https://github.com/pizaaman-jigino/codex-crew-quota/releases/latest) 中的 **Crew-Quota-v1.0.0.zip**，解压后选一个你习惯的应用。每个人使用自己的账号。只需安装你常用的平台，不要求先装 Codex。
+## 中文
 
-## 1　安装
+**Crew** 让你正在用的 AI 牵头，邀请其他助手提建议。**Quota** 让你按项目查看这些助手的用量和预估费用。
 
-准备 [Node.js 24 LTS](https://nodejs.org/) 和一款下表中的本地应用。解压到普通文件夹。先阅读脚本或核对发布页上的 SHA-256。安装程序不需要管理员权限，不替你安装其他应用或登录。
+### 三步上手
 
-| 系统 | 怎么开始 |
-| --- | --- |
-| Windows | 双击 `install-windows.cmd`，按提示选 1、2、3 或 4 |
-| macOS | 打开 `install-macos.command`。系统提示来源未验证时，先核实下载来源和内容。也可在解压目录打开终端，运行 `node install.cjs` |
-| 两者 | 直接回车只做离线检查。安装后重新打开应用或新建对话 |
+1. 在 Windows 或 Mac 上安装 [Node.js 24 LTS](https://nodejs.org/)。从 [发布页](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) 下载并解压 **Plugin-crew-quota-v1.0.1.zip**。
+2. Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。选择你常用的应用，也可以全选。每个人用自己的账号登录。
+3. 在项目里新开对话，按下表选一句「先看分工」的指令试试。**预览不会联系其他助手。**
 
-## 2　只试预览
-
-| 平时用的应用 | 选择 | 新对话里输入 | 本地用量 |
-| --- | --- | --- | --- |
-| Codex | 1 | `$crew 只预览分工，给读书会想两个名字` | `$quota 看本项目用量` |
-| Claude Code | 2 | `/crew 只预览分工，给读书会想两个名字` | `/quota 看本项目用量` |
-| Antigravity（AGY） | 3 | `/crew 只预览分工，给读书会想两个名字` | `/quota 看本项目用量` |
-| 经常切换 | 4 | 各用自己的入口 | 同一个项目共用本机账本 |
-
-在一个具体项目中操作，避免使用整个主目录。预览只检查可用程序、主持平台和排除项，不向顾问发请求。你所在应用回复这条消息仍可能消耗自己的额度。未安装顾问也能预览。Claude 网页聊天、普通 Gemini 网页聊天和没有本机命令执行能力的客户端不在支持范围内。
-
-## 3　决定要不要请人
-
-| 主持平台 | 默认排除 | 可用的其他助手取决于本机安装和登录 |
+| 你用的应用 | 先看分工 | 查项目用量 |
 | --- | --- | --- |
-| Codex | Codex / GPT | Gemini、Claude（均由 AGY 提供）、可选 DeepSeek |
-| Claude Code | Claude，包括 AGY 里的 Claude | Codex、Gemini、可选 DeepSeek |
-| Antigravity | 整个 AGY 入口及当前模型系列 | 使用 Gemini 或 Claude 主持时可请 Codex，可选 DeepSeek。若当前为 GPT 则排除 Codex |
+| Codex | `$crew 只预览，帮我润色一则读书会通知` | `$quota 看本项目用量` |
+| Claude Code 或 Antigravity | `/crew 只预览，帮我润色一则读书会通知` | `/quota 看本项目用量` |
 
-从应用专属目录识别入口，再检查会话和模型。AGY 可切换模型，能从应用确认就按当前系列处理，无法确认时先询问。模型不明、信号矛盾、点名自己或预览变化时停止外发。不会因为某人缺席就自动改用付费模型。
+你可以先看会请谁、会分享哪些要点，再决定是否继续。Crew 会排除主持人和同系列模型。不确定当前模型时，Crew 会先向你确认。暂时没有可用顾问时，当前助手仍可独立完成任务。
 
-确认方案后可以说「这次请一位可用的订阅顾问，核对读书会的安排，别使用按量接口」。主持人负责判断、执行与验收。要协助写文件时先明确范围、测试和授权。支持本机备份、分步验收、三次失败暂停、恢复预览。单独的订阅或平台套餐可能另有使用条件。
+**费用怎么算？** Quota 的项目小计只含通过 Crew 发起的顾问请求。主持对话另计。DeepSeek 按量调用默认关闭，需要自己的密钥和本次授权。费用为估算值，实际扣费请看服务商账单。
 
-## 费用与隐私
+[配置顾问与卸载](guide.md#中文) · [哪些内容会发出去？](SECURITY.md#中文) · [版本说明](RELEASES.md#中文)
 
-- DeepSeek 直连可选。默认不启用按量派工。即使设置了本机专用凭据，也需要每次明确授权并核对次数。请不要把密钥发给聊天助手。
-- Quota 区分主持平台、顾问用量和订阅余额。顾问用量按本机记录计算，**不含主持对话和其他程序的开销**。缺报标为未知。价格仅作估算，实际扣费以服务商账单为准。
-- 只在明确派工后把必要的脱敏摘要交给选中的顾问。项目中的本地记录和备份会留在本机。查询账户余额会联系对应服务。详见 [隐私与安全](SECURITY.md)。
-- 使用个人技能的现有用户请先做自检。同名目录会受到保护。不会导入旧版密钥、账本、个人配置或历史。
+## English
 
-[配置顾问、卸载、恢复与故障排查](guide.md) · [安全说明](SECURITY.md) · [MIT 许可](LICENSE)
+**Crew** lets the AI you already use ask other assistants for a second opinion. **Quota** tracks those requests and estimates costs by project.
 
-本项目由 CodePet 协作工具中的独立技能适配而来，与各平台的官方产品没有隶属关系。验证使用真实操作系统、临时目录和模拟的模型响应，不代表已登录你的账号或验证你的订阅。
+### Get started
+
+1. Install [Node.js 24 LTS](https://nodejs.org/) on Windows or macOS. Download **Plugin-crew-quota-v1.0.1.zip** from [Releases](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) and unzip it.
+2. Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Choose your usual app or install the skills for all three. Sign in with your own accounts.
+3. Start a new chat in a project and try the preview below. **Previews never contact other assistants.**
+
+| Your app | Preview a task | Check project usage |
+| --- | --- | --- |
+| Codex | `$crew Preview only. Help me polish a book club invitation.` | `$quota Show usage for this project` |
+| Claude Code or Antigravity | `/crew Preview only. Help me polish a book club invitation.` | `/quota Show usage for this project` |
+
+Review the proposed advisors and the summary before you decide whether to proceed. Crew excludes the host and its model family. If the active model is unclear, it asks you to confirm. If no advisors are available, your assistant can still work on its own.
+
+**What counts?** Project totals cover advisor requests made through Crew. Your main chat uses its own quota. DeepSeek is off by default and requires your own API key and approval for each task. Costs are estimates. Check your provider’s bill for actual charges.
+
+[Setup and uninstall](guide.md#english) · [What gets shared?](SECURITY.md#english) · [Release notes](RELEASES.md#english)
+
+---
+
+源自 CodePet 独立技能，采用 [MIT 许可](LICENSE)。本项目由社区维护。
+
+Adapted from CodePet’s standalone skills. An independent, community-maintained project under the [MIT License](LICENSE).
