@@ -10,7 +10,7 @@
 | 内置 Node.js · x64 / ARM64 | 内置 Node.js · macOS 13.5+ |
 | 解压后双击 `Crew-Quota.exe` | 解压后双击 `Crew + Quota.app` |
 
-两版均可跳过 DeepSeek 密钥。**Windows 一键版为未签名的预发布版**，首次打开可能出现安全提示。[Windows 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [一键版源码](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [旧版脚本 v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
+两版均可跳过 DeepSeek 密钥。**Windows 一键版未签名**，首次打开可能出现安全提示。[Windows 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [一键版源码](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [旧版脚本 v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
 
 Mac 一键版尚未经过 Apple 公证，首次打开可能受到系统拦截。[Mac 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac setup in English](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)
 
@@ -69,7 +69,7 @@ Gemini brainstorms at Medium. Codex and Claude handle deeper analysis and review
 
 ### Get started
 
-- **Windows** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip), extract it and open `Crew-Quota.exe`. Choose your app, then **不使用 DeepSeek** to skip or **接入 DeepSeek** to save a key. Node.js is included. This unsigned preview awaits native Windows testing. [Source](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [Previous Windows release](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
+- **Windows** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip), extract it and open `Crew-Quota.exe`. Choose your app, then **不使用 DeepSeek** to skip or **接入 DeepSeek** to save a key. Node.js is included. Windows may display a security warning because the installer is unsigned. [Source](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [Previous Windows release](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
 - **macOS** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip) for Codex on macOS 13.5 or later. Unzip and open `Crew + Quota.app`. Node.js is included. Choose **不使用 DeepSeek** to skip the API key. You can reopen the installer later. This build is not notarized and macOS may block it.
 - Start a new chat in a project and try a preview below. **Previews never contact other assistants.**
 
