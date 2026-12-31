@@ -14,11 +14,14 @@ function files(root=__dirname){
   for(const [n,content] of Object.entries(load(root)))index.set('skills/'+n,content);
   return index;
 }
-function archive(root=__dirname){
+function archive(root=__dirname,platform){
+  ensure(platform===undefined||platform==='windows');
+  const folder=platform?name+'-windows':name;
   const index=files(root),local=[],dir=[];
+  if(platform==='windows')index.delete('install-macos.command');
   let offset=0;
   for(const n of [...index.keys()].sort()){
-    const data=index.get(n),id=Buffer.from(name+'/'+n);
+    const data=index.get(n),id=Buffer.from(folder+'/'+n);
     const head=Buffer.alloc(30);
     head.writeUInt32LE(0x04034b50,0);head.writeUInt16LE(20,4);
     head.writeUInt16LE(0x800,6);head.writeUInt16LE(33,12);
@@ -36,8 +39,9 @@ function archive(root=__dirname){
   end.writeUInt32LE(c.length,12);end.writeUInt32LE(offset,16);
   return Buffer.concat([...local,c,end]);
 }
-function build(out){
-  const zip=archive(),sum=sha(zip);
+function build(out,platform){
+  const zip=archive(__dirname,platform),sum=sha(zip);
+  const filename=platform?name+'-windows.zip':name+'.zip';
   fs.mkdirSync(out,{recursive:true});
   const target=path.join(out,filename);
   const data=[[target,zip],[target+'.sha256',Buffer.from(sum+'  '+filename+'\n')]];
@@ -49,7 +53,9 @@ function build(out){
   return {filename,sha256:sum,bytes:zip.length};
 }
 if(require.main===module){
-  ensure(process.argv.length===3,'请指定输出目录。 / Provide an output folder.');
-  console.log(JSON.stringify(build(path.resolve(process.argv[2]))));
+  // Keep the original two-platform archive available for compatibility checks.
+  ensure(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='windows'),
+    'Windows: node release.cjs dist windows | macOS: source/build-release.sh');
+  console.log(JSON.stringify(build(path.resolve(process.argv[2]),process.argv[3])));
 }
 module.exports={archive,files,build,name,filename};

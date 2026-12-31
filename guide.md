@@ -12,9 +12,9 @@
 
 ### 安装与自检
 
-准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能并能运行脚本的应用。完整解压 v1.3.1 安装包。普通网页聊天无法直接运行本机脚本。
+**Mac 一键版 · Codex**　[下载 v1.3.1-macos](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip)，在 macOS 13.5 或更高版本上解压并打开 `Crew + Quota.app`。安装器内置 Node.js。可跳过 DeepSeek，或把自己的密钥存到本机钥匙串。重新打开安装器可更换密钥、停用或恢复。此版本未经 Apple 公证。[查看兼容性与安全说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)。安装完成后在 Codex 新开对话，此流程不使用下面的编号菜单。
 
-Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也可以在解压目录的终端运行 `node install.cjs`。无需管理员权限。安装器不会替你登录或安装顾问程序。
+**Windows 和旧版脚本**　安装 [Node.js 24 LTS](https://nodejs.org/)。在 Windows 上[下载 v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip)，完整解压后运行 `install-windows.cmd`。Mac 上的 Claude Code 或 Antigravity 用户可下载[原版脚本包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip)并运行 `install-macos.command`。也可以在脚本目录运行 `node install.cjs`。无需管理员权限。安装器不会替你登录或安装顾问程序。以下菜单和脚本命令仅适用于脚本版。
 
 | 选项 | 主平台 | 技能目录 |
 | --- | --- | --- |
@@ -88,9 +88,9 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 
 ### Install and check
 
-You need [Node.js 24 LTS](https://nodejs.org/) and a local app that supports skills and scripts. Extract the entire v1.3.1 ZIP. A web chat alone cannot run these scripts.
+**Mac installer for Codex** · On macOS 13.5 or later, [download v1.3.1-macos](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip), unzip and open `Crew + Quota.app`. Node.js is bundled. Skip DeepSeek or store your own key in the local Keychain. Reopen the installer to switch it off, re-enable it or change your key. This build is not notarized. [Read the compatibility and security notes](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos). Open a new Codex chat after setup. The numbered menu below applies to the script installer.
 
-Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alternatively, run `node install.cjs` from the extracted folder. The installer runs under your account without administrator access. You install and sign in to each advisor app separately.
+**Windows and legacy scripts** · Install [Node.js 24 LTS](https://nodejs.org/). On Windows [download v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip), extract the full ZIP and open `install-windows.cmd`. For Claude Code or Antigravity on Mac, use `install-macos.command` from the [original package](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip). Alternatively, run `node install.cjs` from the script folder. Administrator access is unnecessary. Sign in to each advisor separately.
 
 | Option | Host app | Skills folder |
 | --- | --- | --- |
@@ -173,22 +173,24 @@ node install.cjs restore UNDO_ID
 Windows PowerShell
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.3.1.zip
+Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.3.1-windows.zip
 ```
 
 macOS · 将 ZIP 和校验文件放在同一目录 / Keep both files together
 
 ```sh
-shasum -a 256 -c Plugin-crew-quota-v1.3.1.zip.sha256
+shasum -a 256 -c Plugin-crew-quota-v1.3.1-macos.zip.sha256
 ```
+
+旧版脚本校验文件 / Legacy checksum · [Plugin-crew-quota-v1.3.1.zip.sha256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)
 
 **从源码测试和打包 / Test and build from source**
 
-以下两条命令在源码仓库中运行。安装包不含测试文件。
+Windows 在源码仓库中运行以下命令。Mac 独立安装器使用 [macos 分支](https://github.com/pizaaman-jigino/Plugin-crew-quota/tree/macos) 的源码包，在解压后的 `source` 目录运行 `./build-release.sh`。
 
-Run these two commands in the source repository. The installer ZIP omits the test files.
+For Windows, run the following commands from the repository. For Mac, extract the macOS source asset and run `./build-release.sh` from its `source` directory.
 
 ```sh
 node --test test/*.test.cjs
-node release.cjs dist
+node release.cjs dist windows
 ```

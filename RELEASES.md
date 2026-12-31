@@ -4,6 +4,13 @@
 
 ## 中文
 
+### 分平台下载
+
+- [v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows) · [Windows 安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip.sha256) · 需 Node.js 24。
+- [v1.3.1-macos](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac 一键安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip.sha256) · Codex 专用，内置 Node.js，DeepSeek 可选。未经 Apple 公证。
+
+**后续发版规则**　Windows 和 macOS 独立更新。发布名称和 Git 标签分别固定为 `vX.Y.Z-windows` 与 `vX.Y.Z-macos`，安装包使用 `Plugin-crew-quota-<标签>.zip`，校验文件追加 `.sha256`。更新时只递增对应平台的数字版本，测试版使用 GitHub 的 Pre-release 标记。发布后更新首页该平台的中英文链接，保留另一平台和旧版下载地址。每次从相应标签直接下载并校验，不用跨平台共享的 latest 链接。
+
 ### v1.3.1 · Gemini 专注创意发散
 
 - 默认由 Gemini 用中档提供创意和备选方向。深度推理与复杂复核优先交给 Codex 和 Claude，当前主持人承担自己的部分。已授权的批量基础工作仍优先交给 DeepSeek。
@@ -41,6 +48,13 @@
 Windows 和 macOS 首版支持 Codex、Claude Code、Antigravity。Crew 根据主持平台选择其他顾问。Quota 按项目统计顾问用量。历史版本继续使用发布时的包名和校验值。
 
 ## English
+
+### Downloads by platform
+
+- [v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows) · [Windows ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip.sha256) · Requires Node.js 24.
+- [v1.3.1-macos](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip.sha256) · Codex only. Node.js included. DeepSeek optional. No Apple notarization.
+
+**Release convention** · Publish each platform independently. Use `vX.Y.Z-windows` or `vX.Y.Z-macos` for both title and Git tag. Package as `Plugin-crew-quota-<tag>.zip` plus `.sha256`. Increment only that platform’s numeric version. Use the GitHub Pre-release flag for test builds. Verify the direct download and update only that platform’s links in both languages. Preserve previous URLs.
 
 ### v1.3.1 · Gemini for brainstorming
 
