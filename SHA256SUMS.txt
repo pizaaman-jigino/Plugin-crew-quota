@@ -1,2 +1,2 @@
-f4d1f7321f12009d90334d20c67a7d1f52c58aa6da1657aebb81761da00b9d6f  Plugin-crew-quota-v1.3.1-macos.2-Source.zip
-76b8dc664883582fa0c13968578ac54d1b7d8ac13db62e48dee683efb8141a4c  Plugin-crew-quota-v1.3.1-macos.2-Universal.zip
+76b8dc664883582fa0c13968578ac54d1b7d8ac13db62e48dee683efb8141a4c  Plugin-crew-quota-v1.3.1-macos.zip
+2763c827e326c69e89858db55bb027a776a382cdbbcf75d19936fce202c83f63  Plugin-crew-quota-source-v1.3.1-macos.zip
