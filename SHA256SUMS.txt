@@ -1,0 +1,2 @@
+902c06eaf058bae29694c552caa74113c348c738f5ff44e97c7af3c4cc184419  Plugin-crew-quota-v1.3.2-windows.zip
+bdbf2a2f54afa83b8a39bb51af8f73f6be1734ef134567b1f26835510273c03d  Plugin-crew-quota-source-v1.3.2-windows.zip

@@ -4,13 +4,15 @@
 
 | Windows | macOS |
 | :---: | :---: |
-| **[↓ 下载 Windows 版 · Download](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip)** | **[↓ 下载 Mac 版 · Download](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip)** |
-| [`v1.3.1-windows`](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip.sha256) | [`v1.3.1-macos`](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip.sha256) |
+| **[↓ 下载 Windows 版 · Download](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip)** | **[↓ 下载 Mac 版 · Download](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip)** |
+| [`v1.3.2-windows`](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip.sha256) | [`v1.3.1-macos`](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip.sha256) |
 | Codex · Claude Code · Antigravity | Codex · Apple Silicon / Intel |
-| 先安装 [Node.js 24 LTS](https://nodejs.org/) | 内置 Node.js · macOS 13.5+ |
-| 解压后运行 `install-windows.cmd` | 解压后双击 `Crew + Quota.app` |
+| 内置 Node.js · x64 / ARM64 | 内置 Node.js · macOS 13.5+ |
+| 解压后双击 `Crew-Quota.exe` | 解压后双击 `Crew + Quota.app` |
 
-Mac 一键版可跳过 DeepSeek 密钥。此版本尚未经过 Apple 公证，首次打开可能受到系统拦截。[Mac 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac setup in English](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)
+两版均可跳过 DeepSeek 密钥。**Windows 一键版为未签名的预发布版**，首次打开可能出现安全提示。[Windows 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [一键版源码](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [旧版脚本 v1.3.1-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
+
+Mac 一键版尚未经过 Apple 公证，首次打开可能受到系统拦截。[Mac 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac setup in English](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)
 
 [中文](#中文) · [English](#english)　|　[个人设置 · Preferences](preferences.md)　|　[安装指南 · Setup](guide.md)　|　[隐私 · Privacy](SECURITY.md)
 
@@ -22,14 +24,14 @@ Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。�
 
 ### 安装后试一试
 
-- **Windows** · [下载安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip)，安装 Node.js 24 后完整解压，打开 `install-windows.cmd`，选择常用的应用。
+- **Windows** · [下载一键安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip)，解压后双击 `Crew-Quota.exe`，选择应用。选「不使用 DeepSeek」即可完成，或选「接入 DeepSeek」在本机录入密钥。以后可重新打开安装器更改。
 - **macOS** · [下载安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip)，解压并打开 `Crew + Quota.app`。可选择「不使用 DeepSeek」，以后重新打开安装器即可接入。
 - 安装后，在项目里新开对话，按下表试一句「先看分工」。**预览不会联系其他助手。**
 
 <details>
-<summary>在 Mac 上为 Claude Code 或 Antigravity 安装技能</summary>
+<summary>旧版脚本与 Mac 上的 Claude Code 或 Antigravity 安装</summary>
 
-使用 [旧版通用脚本包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip)（[校验文件](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)）。先安装 Node.js 24，解压后运行 `install-macos.command`。下文的编号菜单适用于脚本安装器。
+使用 [旧版通用脚本包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip)（[校验文件](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)）。脚本版需先安装 Node.js 24，解压后在 Mac 运行 `install-macos.command`，在 Windows 运行 `install-windows.cmd`。下文的编号菜单适用于脚本安装器。
 
 </details>
 
@@ -53,9 +55,9 @@ Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。�
 
 **费用怎么算？** Quota 的项目小计只含通过 Crew 发起的顾问请求。主持对话另计。DeepSeek 按量调用默认关闭，需要自己的密钥和本次授权。费用为估算值，实际扣费请看服务商账单。
 
-**谁负责什么，由你定。** 首次协作可以先跳过。随时说 `$crew 设置分工` 或 `/crew 设置分工`，也可以在安装器选 `6`。先选助手，再逐位安排职责。还可以给某个项目单独安排人选。其他偏好在第 `5` 项。详见 [分工与偏好](preferences.md#中文)。
+**谁负责什么，由你定。** 首次协作可以先跳过。随时说 `$crew 设置分工` 或 `/crew 设置分工`，也可以在 Windows 安装器选「分工与渠道」（旧版菜单 `6`）。先选助手，再逐位安排职责。还可以给某个项目单独安排人选。其他偏好在「个人设置」（旧版菜单 `5`）。详见 [分工与偏好](preferences.md#中文)。
 
-**Claude 怎么接？** 用 Claude Code 主持就选第 `2` 项安装，在里面输入 `/crew`。从 Codex 等应用邀请 Claude 时，在第 `6` 项选 AGY CLI 或本机 Claude Code CLI。只用后者时，邀请 Claude 无需安装 AGY。两条渠道只选一条，切换要由你确认。
+**Claude 怎么接？** 用 Claude Code 主持就点击「Claude Code」安装，在里面输入 `/crew`。从 Codex 等应用邀请 Claude 时，在「分工与渠道」里选 AGY CLI 或本机 Claude Code CLI。只用后者时，邀请 Claude 无需安装 AGY。两条渠道只选一条，切换要由你确认。
 
 [配置顾问与卸载](guide.md#中文) · [哪些内容会发出去？](SECURITY.md#中文) · [版本说明](RELEASES.md#中文)
 
@@ -67,14 +69,14 @@ Gemini brainstorms at Medium. Codex and Claude handle deeper analysis and review
 
 ### Get started
 
-- **Windows** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-windows/Plugin-crew-quota-v1.3.1-windows.zip) and install [Node.js 24 LTS](https://nodejs.org/). Extract the full ZIP, open `install-windows.cmd` and choose your apps.
+- **Windows** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip), extract it and open `Crew-Quota.exe`. Choose your app, then **不使用 DeepSeek** to skip or **接入 DeepSeek** to save a key. Node.js is included. This unsigned preview awaits native Windows testing. [Source](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [Previous Windows release](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
 - **macOS** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip) for Codex on macOS 13.5 or later. Unzip and open `Crew + Quota.app`. Node.js is included. Choose **不使用 DeepSeek** to skip the API key. You can reopen the installer later. This build is not notarized and macOS may block it.
 - Start a new chat in a project and try a preview below. **Previews never contact other assistants.**
 
 <details>
-<summary>Mac setup for Claude Code or Antigravity</summary>
+<summary>Legacy scripts and Mac setup for Claude Code or Antigravity</summary>
 
-Use the [original script package](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip) ([checksum](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)). Install Node.js 24, unzip and run `install-macos.command`. Numbered options below apply to the script installer.
+Use the [original script package](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip) ([checksum](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)). These scripts require Node.js 24. Extract and run `install-macos.command` on Mac or `install-windows.cmd` on Windows. Numbered options below apply to the script installer.
 
 </details>
 
@@ -98,9 +100,9 @@ Say `$crew Hand off to Claude Code` and confirm the summary. On this computer, o
 
 **What counts?** Project totals cover advisor requests made through Crew. Your main chat uses its own quota. DeepSeek is off by default and requires your own API key and approval for each task. Costs are estimates. Check your provider’s bill for actual charges.
 
-**Choose your own roles.** Skip setup on your first task or say `$crew Set up roles` or `/crew Set up roles` anytime. Option `6` in setup asks about one advisor at a time. You can override individual duties for a project. Option `5` handles other preferences. See [Roles and preferences](preferences.md#english).
+**Choose your own roles.** Skip setup on your first task or say `$crew Set up roles` or `/crew Set up roles` anytime. Choose **分工与渠道** on Windows (legacy option `6`). The installer asks about one advisor at a time. You can override individual duties for a project. Use **个人设置** for preferences (legacy option `5`). See [Roles and preferences](preferences.md#english).
 
-**Where does Claude run?** To lead from Claude Code, install option `2` and use `/crew` there. To invite Claude from another app such as Codex, choose AGY CLI or your own Claude Code CLI under option `6`. The second route works independently of AGY. Crew uses only the route you confirm.
+**Where does Claude run?** To lead from Claude Code, choose Claude Code in setup and use `/crew` there. To invite Claude from another app such as Codex, choose AGY CLI or your own Claude Code CLI under **分工与渠道**. The second route works independently of AGY. Crew uses only the route you confirm.
 
 [Setup and uninstall](guide.md#english) · [What gets shared?](SECURITY.md#english) · [Release notes](RELEASES.md#english)
 
