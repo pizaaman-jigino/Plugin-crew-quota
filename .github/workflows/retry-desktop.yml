@@ -1,0 +1,84 @@
+name: 桌面验收排队检查 · Desktop queue check
+on:
+  workflow_run:
+    workflows: ["桌面验收 · Desktop verification"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "验收编号（仅预览，不重跑） · Verification run ID (dry run only)"
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: desktop-queue-${{ github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.run_attempt == 1 &&
+       github.event.workflow_run.run_attempt == 1 &&
+       github.event.workflow_run.event == 'workflow_dispatch' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.conclusion == 'failure' ||
+        github.event.workflow_run.conclusion == 'timed_out'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    outputs:
+      target: ${{ steps.plan.outputs.target }}
+    steps:
+      # workflow_run checks out the trusted default-branch revision only.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: node .github/scripts/desktop-retry.cjs
+
+  retry:
+    needs: inspect
+    if: >-
+      github.event_name == 'workflow_run' && github.run_attempt == 1 &&
+      github.event.workflow_run.run_attempt == 1 && needs.inspect.outputs.target != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      # No checkout, artifacts, caches or execution of repository code with write access.
+      - name: 仅补跑一次 · Retry once
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+          TARGET: ${{ needs.inspect.outputs.target }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[1-9][0-9]*$ ]] || exit 1
+          base="repos/$GITHUB_REPOSITORY/actions"
+          if [[ "$TARGET" =~ ^[1-9][0-9]*$ ]]; then
+            endpoint="$base/jobs/$TARGET/rerun"
+          elif [[ "$TARGET" == failed ]]; then
+            endpoint="$base/runs/$SOURCE_RUN/rerun-failed-jobs"
+          else
+            exit 1
+          fi
+          # A user may have already retried while this job waited for its runner.
+          current=$(gh api "$base/runs/$SOURCE_RUN" --jq '.run_attempt == 1 and .status == "completed" and (.conclusion == "failure" or .conclusion == "timed_out")')
+          if [[ "$current" != true ]]; then
+            echo "验收状态已改变，跳过重试 · Run changed, skipping retry" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST "$endpoint"
+          echo "已请求补跑一次 · Requested one retry for run $SOURCE_RUN" >> "$GITHUB_STEP_SUMMARY"
