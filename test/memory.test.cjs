@@ -1,0 +1,85 @@
+'use strict';
+const test=require('node:test');
+const {sandbox,assert,randomUUID,fs,path}=require('./fixtures.cjs');
+const put={op:'put',topic:'邀请信称呼',body:'开头用“各位同学好”。',kind:'preference'};
+function memory(t){
+  const f=sandbox(t);f.install('install','all');
+  const go=(action,d={},host='codex',opts={})=>f.enter(host,'--local',{action,...d},opts);
+  const request=(change,h,opts)=>go('previewMemory',{change},h,opts);
+  const save=(change,h='codex')=>{
+    const result=request(change,h);assert.equal(result.ready,true);
+    return go('saveMemory',{change,preview:result.preview,confirmed:true},h);
+  };
+  return {f,go,request,save};
+}
+test('short decision is only saved after confirmation in the right chat. Search and edit work across all three hosts',t=>{
+  const {f,go,request,save}=memory(t);
+  const p=request(put);
+  assert.equal(p.ready,true);
+  assert.equal(go('memoryStatus').count,0);
+  assert.equal(go('memories').items.length,0);
+  const d={change:put,preview:p.preview,confirmed:true};
+  for(const payload of [{...d,confirmed:false},{...d,preview:'expired'},{...d,change:{...put,body:'另一种规则'}}])
+    go('saveMemory',payload,'codex',{fail:true});
+  go('saveMemory',d,'claude',{fail:true});
+  go('saveMemory',d,'codex',{session:randomUUID(),fail:true});
+  const {id}=go('saveMemory',d);
+  assert.ok(id);
+  go('saveMemory',d,'codex',{fail:true});
+  assert.equal(go('recall',{query:'邀请信称呼'},'claude').items[0].id,id);
+  assert.equal(go('recall',{query:'各位同学'},'agy').items[0].id,id);
+  assert.equal(go('recall',{query:'称呼',kind:'term'}).items.length,0);
+  assert.equal(go('memories',{kind:'preference'}).matched,1);
+  const status=go('status');assert.equal(status.memory.count,1);
+  assert.doesNotMatch(JSON.stringify(status),/称呼|同学/);
+  const update={...put,topic:'邀请信 称呼',body:'开头用“大家好”。'};
+  const conflict=request(update,'claude');
+  assert.equal(conflict.reason,'same-topic');assert.equal(conflict.existing.id,id);
+  assert.ok(!conflict.preview);assert.equal(go('memories').items[0].body,put.body);
+  assert.equal(request({...put,topic:'正文格式'}).reason,'duplicate');
+  const before=request({...update,id},'claude');
+  assert.equal(before.before.body,put.body);assert.equal(before.after.body,update.body);
+  assert.equal(save({...update,id},'claude').id,id);
+  assert.equal(go('memories',{},'agy').items[0].body,update.body);
+  assert.equal(request({...update,id}).reason,'unchanged');
+  assert.equal(save({op:'remove',id},'agy').count,0);assert.deepEqual(f.log(),[]);
+});
+test('competing previews and same-name folders cannot overwrite decisions. Clear touches only one project',t=>{
+  const {f,go,request,save}=memory(t);
+  const {id}=save(put);
+  const other=path.join(f.dir,'parent',path.basename(f.cwd));fs.mkdirSync(other,{recursive:true});
+  const clear={op:'clear'},remove={op:'remove',id};
+  const erase={preview:request(clear).preview,confirmed:true,change:clear};
+  const del={preview:request(remove).preview,confirmed:true,change:remove};
+  assert.equal(go('memories',{},'codex',{cwd:other}).count,0);
+  const change={...put,body:'这个项目使用新称呼。'};
+  const next=request(change,'codex',{cwd:other});
+  go('saveMemory',{change,preview:next.preview,confirmed:true},'codex',{cwd:other});
+  go('saveMemory',erase,'codex',{cwd:other,fail:true});
+  save({...put,id,body:'换了一个称呼。'},'agy');
+  for(const d of [erase,del])go('saveMemory',d,'codex',{fail:true});
+  assert.equal(save(clear).count,0);
+  assert.equal(go('memories',{},'agy',{cwd:other}).count,1);
+  assert.deepEqual(f.log(),[]);
+});
+test('disable without deleting, explicit-only reminders and clear while disabled',t=>{
+  const {f,go,request,save}=memory(t);
+  save(put);
+  const mode=mode=>({op:'mode',mode});
+  assert.equal(save(mode('explicit')).mode,'explicit');
+  assert.equal(go('memoryStatus',{},'claude').mode,'explicit');
+  save(mode('off'),'agy');
+  assert.equal(go('memories').disabled,true);
+  assert.deepEqual(go('recall',{query:'邀请信'}).items,[]);
+  request({...put,topic:'例外'},'codex',{fail:true});
+  go('remember',{note:put.body,confirmed:true},'codex',{fail:true});
+  assert.equal(go('status').memory.count,1);
+  save(mode('confirm'),'agy');
+  assert.equal(go('memories').items[0].body,put.body);
+  save(mode('off'));
+  const {run}=go('begin',{label:'keep this task'});
+  save({op:'clear'});save(mode('confirm'));
+  assert.equal(go('memoryStatus').count,0);
+  assert.equal(go('status',{run}).stage,'new');
+  assert.deepEqual(f.log(),[]);
+});

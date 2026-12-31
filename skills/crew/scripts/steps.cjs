@@ -92,7 +92,7 @@ function assertedRows(r,ctx){
   return rows;
 }
 function repairKey(r,rows,state){
-  return digest([r.run,r.work.version,r.failures,rows.map(x=>x.final.hash),state]);
+  return digest([r.run,r.owner?.nonce,r.work.version,r.failures,rows.map(x=>x.final.hash),state]);
 }
 function markFailure(r,ctx){
   r.failures++;
@@ -109,7 +109,7 @@ function prepareSteps(d,ctx,claim=false){
   const plan=previous?restorePlan(ctx.root,dirs,d.tests,d.watch,previous):describe(ctx.root,dirs,d.tests,d.watch);
   const fp=ctx.fingerprint(r),rows=assertedRows(r,ctx);
   const viewRows=rows.map(x=>artifact.report(x,true));
-  const hash=digest([r.run,ctx.key,fp,plan.hash,plan.guard,w?.version,rows.map(x=>x.final.hash),s?.round,
+  const hash=digest([r.run,r.owner?.nonce,ctx.key,fp,plan.hash,plan.guard,w?.version,rows.map(x=>x.final.hash),s?.round,
     s?.done.length,s?.pending,s?.hold,r.busy?.ticket,r.failures,s?.phase]);
   const base={run:r.run,stage:r.stage,steps:plan.total,files:viewRows,
     execution:w?'isolated-copy':'project',locked:plan.locked};
@@ -298,4 +298,4 @@ async function execute(d,ctx){
     return locked(r=>({...hold(r,ctx,'guard-stop'),message:error?.publicMessage||'本机步骤已暂停。请查看文件、权限和进度，不会重派。'}));
   }
 }
-module.exports={digest,describe,restorePlan,view,unchanged,execute,authorize,instruction,assertedRows};
+module.exports={digest,describe,restorePlan,view,unchanged,execute,authorize,instruction,assertedRows,caller};

@@ -54,24 +54,101 @@ function intercept(){
   }
   const scripts=path.dirname(file),dir=file.endsWith('entry.cjs')?scripts:path.resolve(scripts,'../../crew/scripts');
   const cli=require(path.join(dir,'availability.cjs'));
-  cli.installed=tool=>mode==='none'||mode==='paid-only'?undefined:path.join(os.homedir(),'stub-'+tool);
+  cli.installed=tool=>mode==='none'||mode==='paid-only'||mode==='no-'+tool?undefined:path.join(os.homedir(),'stub-'+tool);
   const check=opt=>{
     assert.equal(opt.shell,false);
     for(const k of ['CREW_DEEPSEEK_API_KEY','CODEX_THREAD_ID','CLAUDECODE','NODE_OPTIONS','OPENAI_API_KEY'])assert.equal(opt.env[k],undefined);
     assert.equal(opt.env.CREW_CHILD,'1');
   };
   cp.spawnSync=(exe,args,opts)=>{
+    if(path.basename(exe)==='stub-claude'){
+      check(opts);
+      assert.deepEqual(args.slice(-2),['auth','status']);
+      assert.ok(args.includes('--restricted'));
+      assert.equal(opts.env.ANTHROPIC_API_KEY,undefined);
+      assert.equal(opts.env.CLAUDE_CODE_OAUTH_TOKEN,undefined);
+      assert.equal(opts.env.ANTHROPIC_BASE_URL,undefined);
+      assert.equal(path.dirname(opts.cwd),path.dirname(os.homedir()));
+      assert.match(path.basename(opts.cwd),/^crew-cc-/);
+      assert.deepEqual(fs.readdirSync(opts.cwd),[]);
+      trace('cc-check');
+      const methods={'cc-api':'api_key','cc-oauth':'oauth_token'};
+      const login={loggedIn:mode!=='cc-logged-out',authMethod:methods[mode]||'claude.ai',
+        apiProvider:mode==='cc-cloud'?'bedrock':'firstParty',configDirectory:'private-test-location',email:'fake-private-test'};
+      return {status:mode==='cc-old'?1:0,stdout:mode==='cc-bad-auth'?'invalid':JSON.stringify(login)};
+    }
     check(opts);assert.equal(path.basename(exe),'stub-codex');assert.deepEqual(args,['login','status']);
     return {status:0,stderr:mode==='api-login'?'Logged in using an API key':'Logged in using ChatGPT'};
   };
   const spawn=cp.spawn;
   cp.spawn=(exe,args,opts)=>{
-    if(mode==='work'&&exe===process.execPath){
+    if(mode==='steps'&&exe===process.execPath){
+      assert.equal(args.length,3);
+      assert.deepEqual(args.slice(0,2),['--test','--test-reporter=tap']);
+      assert.ok(['first.test.cjs','last.test.cjs'].includes(args[2]));
+      return spawn(exe,args,opts);
+    }
+    if(['work','bulk-files','bulk-files-bad'].includes(mode)&&exe===process.execPath){
       assert.deepEqual(args,['--test','--test-reporter=tap','checks.test.cjs']);
       return spawn(exe,args,opts);
     }
     check(opts);const child=new EventEmitter();
     child.stdout=new PassThrough();child.stdin=new PassThrough();child.kill=()=>{};
+    if(args[0]==='acp'){
+      assert.ok(args.includes('--sandbox'));assert.ok(args.includes('--include-default-customizations=false'));
+      const offered=['gemini-4-neon-low','claude-sonnet-5-5-medium'];
+      const configOptions=name=>[{id:'model',currentValue:name.slice(0,name.lastIndexOf('-'))},{id:'thought_level',currentValue:name.split('-').at(-1)}];
+      child.stdin.on('data',s=>{
+        const {id,method,params}=JSON.parse(s);trace(method);
+        assert.ok(['initialize','session/new','session/set_config_option'].includes(method));
+        if(method==='session/new')assert.deepEqual(params.mcpServers,[]);
+        if(method==='session/set_config_option')assert.equal(params.sessionId,'ephemeral-fixture');
+        const result=method==='initialize'?{protocolVersion:1}:method==='session/new'?
+          {sessionId:'ephemeral-fixture',configOptions:configOptions(offered[0]),models:{availableModels:offered.map(modelId=>({modelId}))}}:
+          {configOptions:configOptions(mode==='stale-control'?offered[0]:params.value)};
+        setImmediate(()=>child.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result})+'\n'));
+      });
+      child.stdin.on('finish',()=>setImmediate(()=>{child.stdout.end();child.emit('close',0)}));
+      return child;
+    }
+    if(path.basename(exe)==='stub-claude'){
+      assert.equal(opts.env.CLAUDE_CODE_DISABLE_CLAUDE_MDS,'1');
+      assert.equal(opts.env.ANTHROPIC_API_KEY,undefined);
+      assert.equal(opts.env.CLAUDE_CODE_OAUTH_TOKEN,undefined);
+      for(const flag of ['--restricted','-p','--no-session-persistence','--strict-mcp-config','--disable-slash-commands','--no-chrome'])
+        assert.ok(args.includes(flag));
+      for(const [flag,value] of [['--tools',''],['--setting-sources',''],['--disallowedTools','mcp__*'],['--max-turns','1'],['--output-format','json']])
+        assert.equal(args[args.indexOf(flag)+1],value);
+      assert.equal(args.includes('--bare'),false);
+      assert.doesNotMatch(JSON.stringify(args),/confidential-fixture|测试问题/);
+      assert.equal(JSON.parse(args[args.indexOf('--settings')+1]).disableAllHooks,true);
+      trace('cc-prompt');
+      let got='';
+      child.stdin.on('data',chunk=>{got+=chunk;});
+      child.stdin.on('finish',()=>setImmediate(()=>{
+        assert.match(got,/confidential-fixture|测试问题/);
+        if(mode==='bulk-private'){
+          assert.match(got,/SHARED_DESIGN/);
+          assert.doesNotMatch(got,/DSH_ONLY|BATCH_PRIVATE/);
+          assert.match(got,/不得猜测其结果/);
+          trace('isolated-cc');
+        }
+        assert.doesNotMatch(got,/settingsVersion|\.crew-quota|anthropic|fake-private-test|private-test-location/i);
+        const u={input_tokens:100,cache_creation_input_tokens:200,cache_read_input_tokens:700,output_tokens:500};
+        const out={type:'result',subtype:'success',num_turns:1,result:'原生独立意见',is_error:false,
+          stop_reason:'end_turn',permission_denials:[],usage:u,total_cost_usd:0.55};
+        if(mode==='cc-tool')out.permission_denials.push({tool_name:'Read'});
+        if(mode==='cc-refusal')out.is_error=true;
+        if(mode==='cc-unknown')delete out.usage;
+        if(mode==='cc-multi')out.num_turns=2;
+        if(mode==='cc-truncated')out.stop_reason='max_tokens';
+        const line=JSON.stringify(out);
+        child.stdout.write(line.slice(0,25));
+        child.stdout.end(line.slice(25)+(mode==='cc-two'?line:''));
+        child.emit('close',mode==='cc-error'?1:0);
+      }));
+      return child;
+    }
     if(mode.startsWith('quota')){
       assert.deepEqual(args,['usage','--json']);
       trace('quota-agy');
@@ -98,12 +175,29 @@ function intercept(){
     child.stdin.on('data',part=>{got+=part;});
     child.stdin.on('finish',()=>setImmediate(()=>{
       assert.ok(got.length>8);
+      if(mode==='private-notes')assert.doesNotMatch(got,/内部示例词|LOCALCARD|MEMORYNOTE|memory_entries|efficiencySource|medianTokens/);
+      if(mode==='duties'){
+        assert.match(got,id==='claude'?/本轮只负责独立复核/:/本轮负责主做/);
+        assert.doesNotMatch(got,/作品集|AGY）|settingsVersion|\.crew-quota|内部称谓/);
+      }
       if(mode==='custom'){
         assert.match(got,/Reply in English/);assert.match(got,/Use a short answer/);
         assert.match(got,/本轮主责设计与表达/);
         assert.doesNotMatch(got,/preferences\.json|quotaSources|agySeconds|settingsVersion|settings\.lock/);
       }
-      const content=mode==='work'?JSON.stringify(id==='gpt'?{writes:{title:'春游日记'},checks:{}}:{writes:{},checks:{title:[['has','春游']]}}):'已独立检查';
+      if(!gpt&&mode==='brief') {
+      const req=JSON.parse(got).message.content;
+      assert.ok(args.includes('--agent'));assert.equal(args[args.indexOf('--model')+1],'gemini-4-neon-low');
+      assert.match(req,/只交付正文/);assert.doesNotMatch(req,/偏好秘密|private-material/);
+    }
+      if(mode==='bulk-private'){
+        assert.match(got,/SHARED_DESIGN/);
+        assert.doesNotMatch(got,/DSH_ONLY|BATCH_PRIVATE|\.crew-quota/);
+        assert.match(got,/不得猜测其结果/);
+        trace('isolated-'+id);
+      }
+      const content=mode.startsWith('bulk-files')?JSON.stringify({writes:{},checks:{first:[['has','红']],second:[['has','蓝']]}}):
+        mode==='work'?JSON.stringify(id==='gpt'?{writes:{title:'春游日记'},checks:{}}:{writes:{},checks:{title:[['has','春游']]}}):'已独立检查';
       const emit=x=>child.stdout.write(JSON.stringify(x)+'\n');
       if(gpt){
         emit({type:'thread.started'});
@@ -111,10 +205,17 @@ function intercept(){
         emit({type:'item.completed',item:{type:'agent_message',text:content}});
         emit({type:'turn.completed',usage:{input_tokens:1000,output_tokens:500,cached_input_tokens:600}});
       }else{
-        emit({event:'result',result:{status:'SUCCESS',response:content,usage:{input_tokens:21,output_tokens:9}}});
+        emit({event:'result',result:{status:'SUCCESS',response:content,num_turns:1,usage:{input_tokens:21,output_tokens:9,...(mode==='brief'?{thinking_tokens:6}:{})}}});
       }
       child.stdout.end();child.emit('close',0);
     }));
+    if(!gpt)setImmediate(()=>{
+      const agent=args.includes('--agent')?args[args.indexOf('--agent')+1]:undefined;
+      const model=mode==='wrong-model'?'gemini-4-neon-xhigh':args[args.indexOf('--model')+1];
+      const init={model,permission_mode:mode==='wrong-policy'?'auto':'strict',agent,tools:[]};
+      child.stdout.write(JSON.stringify({event:'init',init})+'\n');
+      if(['wrong-model','wrong-policy'].includes(mode))assert.equal(got,'');
+    });
     return child;
   };
   https.request=(opts,cb)=>{
@@ -123,9 +224,24 @@ function intercept(){
     const req=new EventEmitter();
     req.end=body=>setImmediate(()=>{
       const payload=JSON.parse(body);
+      if(mode==='private-notes')assert.doesNotMatch(String(body),/内部示例词|LOCALCARD|MEMORYNOTE|memory_entries|efficiencySource|medianTokens/);
       assert.equal(payload.model,'deepseek-flash');assert.equal(Object.hasOwn(payload,'max_tokens'),false);
       const res=new PassThrough();res.statusCode=mode==='redirect'?302:200;cb(res);
-      if(!res.destroyed)res.end(JSON.stringify({choices:[{finish_reason:mode==='short'?'length':'stop',message:{content:'核对完成'}}],
+      if(mode==='bulk-private'){
+        const message=payload.messages.map(m=>m.content).join('\n');
+        assert.match(message,/SHARED_DESIGN/);
+        assert.match(message,/保留原编号|复核主持人/);
+        if(message.includes('REVIEW_DRAFT')){
+          assert.doesNotMatch(message,/DSH_ONLY|BATCH_PRIVATE/);
+          trace('summary-only');
+        }else{
+          const keys=message.match(/DSH_ONLY[A-Z]|BATCH_PRIVATE[A-Z]/g)||[];
+          assert.equal(keys.length,1);
+          trace('batch-'+keys[0].at(-1));
+        }
+      }
+      const content=mode.startsWith('bulk-files')?JSON.stringify({writes:{first:'红',second:mode==='bulk-files'?'蓝':'黄'},checks:{}}):'核对完成';
+      if(!res.destroyed)res.end(JSON.stringify({choices:[{finish_reason:mode==='short'?'length':'stop',message:{content}}],
         usage:{prompt_tokens:1000,prompt_cache_hit_tokens:600,completion_tokens:500,total_tokens:1500,completion_tokens_details:{reasoning_tokens:200}}}));
     });
     return req;
@@ -134,3 +250,22 @@ function intercept(){
 if(process.env.TEST_HOME&&require.main!==module&&process.env.CI==='1'&&process.execArgv.includes(__filename))intercept();
 const keyName='CREW_DEEPSEEK_API_KEY';
 module.exports={sandbox,root,places,assert,randomUUID,fs,path,sim:{TEST_SIM:'mock'},paid:{TEST_SIM:'mock',[keyName]:'simulated-value'.repeat(2)}};
+
+const {DatabaseSync}=require('node:sqlite');
+const {projectKey}=require('../skills/crew/scripts/project.cjs');
+function setup(t){
+  const f=sandbox(t);f.install('install','all');f.enter('codex','on');
+  const at=(data,opts={})=>f.enter('codex','--local',data,opts);
+  const begin=()=>at({action:'begin',label:'example'}).run;
+  const run=begin(),child=randomUUID(),origin='personal';
+  const dir=path.join(f.home,'.agents','crew-state','v1',projectKey(f.cwd));
+  const file=path.join(dir,'project.sqlite');fs.mkdirSync(dir,{recursive:true});
+  const exec=fn=>{const db=new DatabaseSync(file);try{return fn(db)}finally{db.close()}};
+  exec(db=>db.exec('CREATE TABLE advisor_counts(run TEXT,agent TEXT,started INTEGER,ended INTEGER,status TEXT,input INTEGER,output INTEGER,cached INTEGER,model TEXT,PRIMARY KEY(run,agent))'));
+  const add=(r=child,at=Date.now()-500,agent='dsh',status='ok')=>exec(db=>db.prepare('INSERT INTO advisor_counts VALUES(?,?,?,?,?,?,?,?,?)').run(r,agent,at,at+20,status,1000,500,600,'deepseek-flash'));
+  const link=(options={},opts={})=>at({action:'linkUsage',run,child,origin,confirmed:true,...options},opts);
+  const usage=()=>f.quota('codex','--usage','--project',run);
+  return {f,at,add,link,begin,usage,exec,run,child,file};
+}
+
+module.exports.linkedProject=setup;

@@ -136,14 +136,14 @@ function command(req,quotaOnly=false){
   ensure(typeof req.token==='string'&&proposal.token===req.token,stale);
   return commit(req,req.token);
 }
-async function cli(quotaOnly=false){
-  if(process.stdin.isTTY)return snapshot();
+async function cli(quotaOnly=false,handler){
+  if(process.stdin.isTTY)return handler?handler({action:'show'}):snapshot();
   process.stdin.setEncoding('utf8');
   let data='';
-  for await(const part of process.stdin){data+=part;ensure(data.length<=4096);}
+  for await(const part of process.stdin){data+=part;ensure(data.length<=(handler?16384:4096));}
   let request;
   try{request=data.trim()?JSON.parse(data.replace(/^\uFEFF/,'')):{action:'show'};}catch{fail(invalid);}
-  return command(request,quotaOnly);
+  return handler?handler(request):command(request,quotaOnly);
 }
 function allowed(settings,id){
   return settings.advisors.some(name=>ids[name]===id)&&(id!=='dsh'||settings.maxPaidCalls!==0);
@@ -160,4 +160,4 @@ function replyHints(settings){
   if(settings.style==='detailed')hints.push('Explain the important choices in detail. / 详细说明关键取舍。');
   return hints.length?'Unless the task specifies otherwise, follow these reply preferences. '+hints.join(' '):'';
 }
-module.exports={defaults,merge,current,snapshot,command,cli,allowed,withinBudget,replyHints,ids,domains};
+module.exports={defaults,merge,current,snapshot,command,cli,allowed,withinBudget,replyHints,ids,domains,folder,guarded};

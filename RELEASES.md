@@ -4,6 +4,16 @@
 
 ## 中文
 
+### v1.3.0 · 自定分工、跨应用接力与批量处理
+
+- 第一次协作可按助手指定主做、复核和不参与的事项。可跳过引导，也能单独调整项目。邀请 Claude 时，可选择 AGY 或官方 Claude Code CLI。
+- 在同一台电脑、同一用户的同一项目内，Codex、Claude Code 与 AGY 可以交接。交出和接手前分别确认摘要。项目记忆只保存你确认的决定。
+- 派工前显示首轮和可选复核次数。短句编辑可由主持人完成，AGY 精简档用于合适的短文。可将已授权的批量明细只交给 DeepSeek，并在本机核对编号和金额。按量调用默认关闭，额外付费复核仍需确认。
+- Quota 可合并同一项目中确认关联的回执。修复大批次回执合并问题。估价不等于账单，缺失回执单独标明。
+- 从旧版升级请更新所有用到的入口，再开新对话。保留受管理的设置与记录。若发现同名自定义技能，安装器会停止并保留现有文件。
+
+[下载 v1.3.0](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip.sha256)
+
 ### v1.1.0 · 个人设置
 
 - 选安装器的 `5`，或在对话中 [调整个人偏好](preferences.md#中文)。可选顾问、分工、协作时长、语言、答复详略、用量范围和余额来源。
@@ -22,6 +32,16 @@
 Windows 和 macOS 首版支持 Codex、Claude Code、Antigravity。Crew 根据主持平台选择其他顾问。Quota 按项目统计顾问用量。历史版本继续使用发布时的包名和校验值。
 
 ## English
+
+### v1.3.0 · Personal roles, handoffs and batch work
+
+- Assign leads, reviewers and exclusions by advisor. Skip setup or customize one project. Invite Claude through AGY or the official Claude Code CLI.
+- Hand off the same project between Codex, Claude Code and AGY under one account on this computer. Review the summary at both ends. Project memory stores only confirmed decisions.
+- Preview initial and optional calls. The host can handle short edits. Suitable writing tasks can use a lean AGY profile. Send approved rows to DeepSeek alone and reconcile IDs and amounts locally. Paid calls are off by default. A paid follow-up requires separate approval.
+- Quota combines receipts you link to a project task, including large batches. Missing records are flagged. See the provider’s bill for actual charges.
+- Update all host entries you use, then open a new chat. Managed upgrades retain settings and records. The installer stops if it finds a custom skill with the same name.
+
+[Download v1.3.0](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip.sha256)
 
 ### v1.1.0 · Personal preferences
 

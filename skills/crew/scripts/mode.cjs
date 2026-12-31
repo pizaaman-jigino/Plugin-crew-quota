@@ -55,7 +55,19 @@ function checkTurn({run, task}) {
 }
 function checkQuestion(task) {
   if(typeof task!=='string')throw Error();
+  if(/^\s*(?:请|帮我|请帮我)?\s*(?:crew\s*)?(?:重新分工|给助手分工|(?:编辑|改变|调整|配置|修改|查看|重设|安排|更改|设置)(?:个人|本项目|项目|助手|顾问|默认)?(?:分工|职责|渠道)|(?:(?:set up|configure|edit|show|change|view|reset) (?:my |the |crew )?)?(?:assignments|advisor roles|roles|claude channel)\b)/i.test(task.normalize('NFKC')))
+    throw Object.assign(Error(),{publicMessage:'请使用本机分工向导，未派工。 / Open assignment setup locally. Nothing sent.'});
   const text = task.normalize('NFKC').trim().replace(/[。.!?]+$/u, '').trim();
+  checkLocal(text);
+  checkSwitch(text);
+}
+function checkLocal(task){
+  if(typeof task!=='string')throw Error();
+  const local=task.normalize('NFKC').trim().replace(/^(?:请帮我|请|帮我|please\s+)?\s*(?:crew\s*)?/i,'');
+  if(/^(?:(?:接力|交接|接手|撤回交接|接着上次|查看交接|继续上次|跨平台接力|把(?:这|当前|上次).{0,15}(?:交接|交给|移交|转给))|(?:切换到|换到|转到|由|让)\s*(?:codex|claude(?: code)?|agy|antigravity)\s*(?:接力|接手|继续|接着)|(?:开启|设置|查看|关闭|更改|调整|切换)?(?:智能)?节流|(?:查找|查询|查看|保存|清除|清空|关闭|开启|修改|删除|列出|搜索|更新|忘掉|忘记|回顾)?(?:本项目|项目|长期)(?:长期)?(?:记忆|决定)|记住|忘掉|忘记|(?:(?:start|offer|cancel|accept|preview|show|list) (?:a |the )?)?(?:handoffs?|hand off|take over|resume task|pick up where|remember|forget|recall|project memory|efficiency mode)\b|(?:find|search|show|clear|disable|enable|update|delete|review|edit|change|set) (?:the |my )?(?:project memory|saved decisions|efficiency mode)\b)/i.test(local))
+    throw Object.assign(Error(),{publicMessage:'这是本机操作，未联系顾问。 / Handle this locally. No advisors contacted.'});
+}
+function checkSwitch(text){
   if(/^(?:(?:请|帮我|请帮我)\s*)?(?:(?:crew|quota)\s*)?(?:(?:我的|查看|显示|修改|打开|保存|重置|更改|调整|恢复|配置)(?:我的|个人|默认|团队|协作|用量|额度|派工)?(?:偏好|设置)|个人设置|设置(?:$|[，,。 ]|顾问|分工|协作|配额|额度|用量|\s*AGY)|(?:(?:show|edit|reset|save|change|open|view|update|set) (?:my |personal |crew |quota )?)?(?:settings|preferences)\b|(?:set|change) (?:the )?agy quota (?:wait|timeout)\b)/i.test(text))
     throw Object.assign(Error(),{publicMessage:'请在本机调整设置，未联系顾问。 / Use local settings. No advisors contacted.'});
   if(/\b(?:preview[ -]only|only (?:a )?preview|do not (?:send|contact|dispatch|call)|don['’]t (?:send|contact|dispatch|call)|no advisor calls?|no (?:external|model) requests?|check (?:my |project )?usage only)\b/i.test(text)||
@@ -73,4 +85,4 @@ function checkQuestion(task) {
   }
 }
 
-module.exports={mode,checkTurn,checkQuestion,requireActive};
+module.exports={mode,checkTurn,checkQuestion,checkLocal,requireActive};

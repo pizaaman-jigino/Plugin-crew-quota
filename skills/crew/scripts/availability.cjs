@@ -2,11 +2,12 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 // Never resolve a program by searching the working directory or arbitrary PATH entries.
 function candidates(tool,platform=process.platform,home=os.homedir(),env=process.env){
-  if(!['codex','agy'].includes(tool))return [];
+  if(!['codex','agy','claude'].includes(tool))return [];
   const win=platform==='win32',p=win?path.win32:path.posix;
   if(win){
     const local=p.join(home,'AppData','Local');
     if(tool==='agy')return [p.join(local,'agy','bin','agy.exe')];
+    if(tool==='claude')return [p.join(home,'.local','bin','claude.exe')];
     const store=(env.PATH||'').split(';').map(s=>s.replace(/^"|"$/g,''))
       .filter(s=>/^[A-Z]:\\Program Files\\WindowsApps\\OpenAI\.Codex_\d+(?:\.\d+){3}_(?:x64|arm64|x86)__2p2nqsd0c76g0\\app\\resources\\?$/i.test(s));
     const result=[...store.map(d=>p.join(d,'codex.exe')),p.join(home,'.local','bin','codex.exe')];

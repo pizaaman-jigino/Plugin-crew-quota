@@ -125,8 +125,9 @@ async function run(argv){
   require('node:sqlite');
   const all=load(__dirname);
   const setup=argv.length===1&&argv[0]==='settings';
+  const roles=argv[0]==='roles'&&(argv.length===1||argv.length===2&&argv[1]==='--project');
   const winConsole=process.platform==='win32'&&require('node:tty').isatty(0);
-  if(setup||!argv.length&&(winConsole||process.stdin.isTTY)){
+  if(roles||setup||!argv.length&&(winConsole||process.stdin.isTTY)){
     // Windows console reads are line-buffered. Do not arm a read for the next
     // prompt before the current answer has been processed.
     const rl=winConsole?null:require('node:readline').createInterface({input:process.stdin,output:process.stdout});
@@ -143,6 +144,7 @@ async function run(argv){
       return line.done?'':line.value.trim();
     };
     try{
+      if(roles)return await require('./lib/assignment-menu.cjs').menu(ask,argv[1]?'project':'personal');
       if(setup)return await require('./lib/settings-menu.cjs').menu(ask);
       console.log([
         'Plugin-crew-quota  ·  安装 / Setup',
@@ -154,10 +156,12 @@ async function run(argv){
         '  3  Antigravity',
         '  4  全部安装 / All three',
         '  5  个人设置（不安装） / My preferences (no install)',
+        '  6  设置分工和 Claude 渠道 / Roles and Claude channel',
         '',
         '直接按回车只做离线自检。 / Press Enter for an offline check.'
       ].join('\n'));
-      const choice=await ask('请选择 / Choose 1–5   ');
+      const choice=await ask('请选择 / Choose 1–6   ');
+      if(choice==='6')return await require('./lib/assignment-menu.cjs').menu(ask);
       if(choice==='5')return await require('./lib/settings-menu.cjs').menu(ask);
       if(!choice)return showCheck(doctor(all));
       ensure(/^[1-4]$/.test(choice),'已取消安装。 / Installation cancelled.');
@@ -170,10 +174,10 @@ async function run(argv){
   if(!r.changed)return console.log('无需更改。 / No changes needed.');
   console.log('已更新 '+r.changed+' 个技能目录，记录已保留。请新开对话。\nUpdated '+r.changed+' skill folders. Your records are intact. Start a new chat.');
   console.log('撤回本次变更 / Undo this change\nnode install.cjs restore '+r.undo);
-  if(argv[0]==='install')console.log('可选。重新打开安装器选 5，或在应用里说“设置 Crew”。\nOptional. Reopen setup and choose 5, or ask your app to configure Crew.');
+  if(argv[0]==='install')console.log('可选。安装器选 5 调偏好，选 6 设置分工。也可以在应用里说“设置分工”。\nOptional. Choose 5 for preferences, 6 for roles, or ask your app to set up roles.');
 }
 if(require.main===module)run(process.argv.slice(2)).catch(err=>{
-  console.error(err.code?'无法访问安装文件。请检查权限和文件完整性。 / Cannot access setup files. Check permissions and file integrity.':err.message);
+  console.error(err.publicMessage||(err.code?'无法访问安装文件。请检查权限和文件完整性。 / Cannot access setup files. Check permissions and file integrity.':err.message));
   process.exitCode=1;
 });
 module.exports={change,doctor,run};

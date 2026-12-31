@@ -4,6 +4,16 @@
 
 ## 中文
 
+仅在用户确认关联后，Quota 才会从本机个人版读取同一项目指定步骤的用量列。关联记录只含编号、来源、成员代号、时间和条数。AGY 的诊断只记录型号、数值和核对状态，工具名称与思考正文不会记入统计。精简模式使用临时静态助手配置，禁止工具调用。
+
+**交接和记忆存在哪儿？** 它们保存在本机系统账号下，使用项目目录标识区分。交接只记录确认过的短摘要。接手或撤回后移除交接卡，过期卡在下次打开项目记录时清理。原任务保留交接双方的应用名、时间及原有记录。关闭项目记忆不等于清空。清空只处理该项目的记忆条目，无法删除已经显示在主应用对话、用户备份或系统备份里的副本。
+
+**会分享给谁？** 使用同一账号和目录的三款应用都能查本项目的已确认记忆。Crew 不自动把这些短句或交接摘要加入顾问请求。你使用的主应用可能按自身设置处理显示过的内容。请先去掉个人信息、密钥、命令和本机路径。请勿在共享账号或同步盘中保存敏感资料。旧版缺少这些控制，所有入口请同步更新。
+
+**谁能改分工？** 只有你确认保存才能修改。分工文件和自定义类别保留在本机账号的 `~/.crew-quota/`，项目例外使用项目标识。它们是本机普通文本，请勿填入隐私信息。项目目录中的同名文件不会生效。
+
+**使用官方 CLI 时会发生什么？** 确认单次邀请后，本机程序检查 [Claude Code 登录状态](https://code.claude.com/docs/en/cli-reference)。Crew 不保留账号详情，不代登录，不读取凭据文件。它在独立临时目录中通过标准输入交付获准的摘要，要求关闭工具、技能、常规钩子和对话保存。官方程序仍可能按自身策略写入运行信息或受组织策略控制。仅使用自己安装、信任并有权使用的客户端，遵守 [官方使用条件](https://code.claude.com/docs/en/legal-and-compliance)。请勿将本地技能改造成共享订阅或代发服务。
+
 **什么时候会联网？** 安装、自检、预览和查询本机用量都不会请求顾问。你正在使用的主应用仍按自身规则处理对话。主动查账户余额会联系相应平台。
 
 **顾问会收到什么？** 你授权派工后，所选顾问会收到任务摘要和必要背景。按需还会附上事实要点、写稿要求或验收条件。发送前先核对范围，删去姓名、联系方式、私有源码、密钥和未公开材料。自动检查可能漏掉敏感信息。
@@ -17,6 +27,16 @@
 **如何安全使用？** 脚本未签名。请核实来源和校验值，遵守系统安全策略。顾问程序使用临时工作目录和受限选项，但本地测试仍能执行代码。先审查测试，再授权运行。发现安全问题时请私下联系维护者，避免公开日志、敏感文件或可被滥用的细节。
 
 ## English
+
+Quota reads selected usage columns from the personal installation only for confirmed steps in the same project. Links contain IDs, source, member codes, timestamps and counts. AGY diagnostics retain only model, verification flags and numbers. Tool names and reasoning text are excluded. Lean mode uses a temporary static agent and prohibits tool use.
+
+**Where are handoffs and notes stored?** They stay under your local OS account and use a project folder identifier. A handoff holds an approved short summary. Acceptance or withdrawal removes the card. Expired cards are cleared when the journal next opens. The task retains app names, transfer time and prior records. Turning memory off keeps the notes. Clearing removes only this project’s notes. It cannot erase copies in host chats, user backups or system backups.
+
+**Who can see them?** All three apps using the same OS account and folder can look up approved project notes. Crew never automatically adds the notes or handoff cards to advisor requests. Host apps may process displayed text according to their settings. Omit personal information, credentials, commands and local paths. Avoid sensitive data on shared accounts or synced drives. Update all app entries because older clients lack these controls.
+
+**Who can change roles?** Saving requires your confirmation. Roles and labels are plain text under `~/.crew-quota/` in your OS account. Project overrides use a project identifier. Keep labels free of private information. A similarly named file in the working directory has no effect.
+
+**What happens on the official CLI route?** After you authorize an invitation, Crew checks [Claude Code sign-in status](https://code.claude.com/docs/en/cli-reference). It never stores account details, signs in for you or reads credential files. It passes the approved summary on stdin in a temporary directory and requests no tools, skills, normal hooks or persisted transcript. The client may still write operational files or apply managed policies. Use your own trusted installation in accordance with the [official usage conditions](https://code.claude.com/docs/en/legal-and-compliance). Do not turn the skill into a shared account or forwarding service.
 
 **When does Crew contact a service?** Installation, offline checks, previews and local usage reports never call advisors. Your host app still processes the chat under its own policies. A balance check contacts the relevant providers.
 

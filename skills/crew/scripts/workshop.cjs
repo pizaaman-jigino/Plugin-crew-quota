@@ -43,8 +43,12 @@ function build(input,plan,root,brief,providers){
     brief({task:goal},providers);
     rules.validate(expect);
     snap.makeText('criteria.part',JSON.stringify(expect),null);
-    const owner=f.owner===undefined?members[i%members.length]:f.owner;
-    const reviewer=f.reviewer===undefined?members[(members.indexOf(owner)+1)%members.length]:f.reviewer;
+    const writers=plan.duties?.lead||members;
+    const checkers=plan.duties?.review||[];
+    const owner=f.owner===undefined?(plan.batchOwner??writers[i%writers.length]):f.owner;
+    const reviewer=f.reviewer===undefined?(checkers.length?checkers[i%checkers.length]:members[(members.indexOf(owner)+1)%members.length]):f.reviewer;
+    need(writers.includes(owner)&&(!checkers.length||checkers.includes(reviewer)),
+      '请遵守已选的主做和复核分工。 / Keep writers and reviewers in their assigned roles.');
     need(owner!==reviewer&&members.includes(owner)&&members.includes(reviewer),
       '每份工作必须由不同成员编写和验收。');
     involved.add(owner);involved.add(reviewer);

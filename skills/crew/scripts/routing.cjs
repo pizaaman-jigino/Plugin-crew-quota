@@ -20,16 +20,16 @@ const naming=/(?:起|取|想)(?:一?个|几个|三[个种]|一?组)?(?:项目|�
 const needsMath=/一共(?:几|多少)|总共(?:几|多少)|推导.{0,4}公式|计算.{0,10}(?:合计|开支|总额|上限|利润)|每(?:份|日|月|人).{0,12}\d/;
 function classify(task){
   const text=task.normalize('NFKC');
-  const arithmetic=numeric.test(text)||needsMath.test(text);
+  const arithmetic=numeric.test(text)||needsMath.test(text)||/加起来.{0,6}(?:多少钱|总额|合计)/u.test(text);
   const verify=checks.test(text)||arithmetic||/查漏补缺|有没有遗漏|前后矛盾|逻辑问题|校验数据/.test(text);
   const needsSources=lookup.test(text);
   let domain;
   if(naming.test(text)&&!verify&&!needsSources)domain='ideas';
-  else if(learning.test(text)&&!needsSources&&!verify)domain='study';
-  else if(code.test(text)||/驱动程序|断线|报错|程序结构|脚本实现|开发.{0,6}(?:功能|软件|程序)/.test(text))domain='code';
+  else if((learning.test(text)||/^为什么.{1,15}(?:是|会|能).+[?？]?$/.test(text))&&!needsSources&&!verify)domain='study';
+  else if(code.test(text)||/程序跑不起来|驱动程序|断线|报错|程序结构|脚本实现|开发.{0,6}(?:功能|软件|程序)/.test(text))domain='code';
   else if(needsSources)domain='research';
   else if(arithmetic)domain='numbers';
-  else if(design.test(text)||/封面|图标设计|字体|插画设计|徽标/.test(text))domain='design';
+  else if(design.test(text)||/封面|图标设计|字体|插画设计|徽标|错别字|写得.{0,4}自然|(?:中文|英文|日文|法文)改成(?:中文|英文|日文|法文)|\bpolish (?:this|the)\b/i.test(text))domain='design';
   else if(verify)domain='review';
   else if(ideas.test(text))domain='ideas';
   else domain='general';
@@ -38,7 +38,11 @@ function classify(task){
 function requireValue(value,publicMessage='派工设置不正确，未请求顾问。 / Invalid plan. No requests sent.'){
   if(!value)throw Object.assign(Error(publicMessage),{publicMessage});
 }
-function select(input,providers,effort,evidence,{legacy=false,settings}={}){
+function dataFiles(files){
+  return Array.isArray(files)&&files.length>0&&files.every(f=>typeof f?.path==='string'&&
+    /\.(?:csv|txt|md|json)$/i.test(f.path));
+}
+function select(input,providers,effort,evidence,{legacy=false,settings,profile}={}){
   requireValue(!Object.hasOwn(input,'adaptive')||typeof input.adaptive==='boolean');
   requireValue(!Object.hasOwn(input,'workload')||['normal','bulk'].includes(input.workload));
   const {kind:workload,focus}=legacy?{kind:'normal'}:require('./dsh-work.cjs').workload(input,evidence);
@@ -52,6 +56,24 @@ function select(input,providers,effort,evidence,{legacy=false,settings}={}){
   requireValue(!Object.hasOwn(input,'allowPaid')||typeof input.allowPaid==='boolean');
   const allowPaid=input.allowPaid===true;
   const eligible=available.filter(id=>allowPaid||id!=='dsh');
+  // Check the work list only after classifying the request. A file name, a
+  // row, a path or a goal cannot add a paid member to the proposed roster.
+  const files=input.work?.files;
+  const ordinaryFiles=workload==='bulk'&&!manual&&route==='auto'&&dataFiles(files)&&
+    files.every(f=>!Object.hasOwn(f,'owner')&&!Object.hasOwn(f,'reviewer'));
+  if(profile){
+    const text=input.task.normalize('NFKC');
+    const topics=new Set([detected.domain,domain]);
+    for(const [topic,pattern] of Object.entries({code,design,ideas,study:learning,research:lookup,numbers:numeric,review:checks}))
+      if(pattern.test(text))topics.add(topic);
+    const decision=require('./assignment-routing.cjs').pick({profile,input,available,effort,evidence,
+      workload,domain,topics:[...topics],eligible,manual,route});
+    if(decision){
+      if(ordinaryFiles&&decision.duties?.lead.length===1&&decision.duties.lead[0]==='dsh'&&
+        decision.duties.review.length===1&&decision.selected.length===2)decision.batchOwner='dsh';
+      return decision;
+    }
+  }
   const preferred=!manual&&route==='auto'&&settings?.roles[domain];
   const first=preferred&&require('./preferences.cjs').ids[preferred];
   const custom=first&&eligible.includes(first);
@@ -81,10 +103,12 @@ function select(input,providers,effort,evidence,{legacy=false,settings}={}){
     else if(effort==='high'||evidence.required||evidence.count>0)wanted.push(second);
     reason=verify?'check':effort==='high'?'pair':'specialist';
   }
+  const batchFile=ordinaryFiles&&wanted.length===1&&wanted[0]==='dsh'&&eligible.includes('dsh');
   if(input.work&&!manual&&route==='auto'&&preferred!=='host'&&wanted.filter(id=>eligible.includes(id)).length<2){
     // An independent checker is mandatory. Only a subscription member can be
     // added by this rule and the resulting roster must be confirmed in preview.
-    for(const id of pair[domain].concat('gpt','claude','agy')){
+    const checkers=batchFile?['agy','claude','gpt']:pair[domain].concat('gpt','claude','agy');
+    for(const id of checkers){
       if(id!=='dsh'&&eligible.includes(id)&&!wanted.includes(id))wanted.push(id);
       if(wanted.filter(k=>eligible.includes(k)).length>=2)break;
     }
@@ -104,14 +128,17 @@ function select(input,providers,effort,evidence,{legacy=false,settings}={}){
   if(!selected.length)reason='host-only';
   if(custom)selected=[first,...selected.filter(id=>id!==first)];
   return {domain,effort,reason,selected,skipped:available.filter(id=>!selected.includes(id)),
+    ...(batchFile?{batchOwner:'dsh'}:{}),
     ...(preferred?{preference:{advisor:preferred,applied:!!custom||preferred==='host'}}:{}),
     metered:selected.includes('dsh'),evidence,...(workload!=='normal'?{workload}:{})};
 }
 function order(plan,input){
   if(input.members)return input.members.slice();
+  if(plan.batchOwner)return [plan.batchOwner,...plan.selected.filter(id=>id!==plan.batchOwner)];
+  if(plan.duties)return plan.selected.slice();
   if(plan.preference?.applied)return plan.selected.slice();
   const first=pair[plan.domain][0];
   const lead=plan.selected.includes(first)?first:plan.learning?.chosen;
   return lead?[lead,...plan.selected.filter(id=>id!==lead)]:plan.selected.slice();
 }
-module.exports={classify,select,requireValue,naming,order};
+module.exports={classify,select,requireValue,naming,order,dataFiles};

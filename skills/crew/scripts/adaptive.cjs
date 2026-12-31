@@ -6,7 +6,9 @@ const {DatabaseSync}=require('node:sqlite');
 const DAY=86400000;
 const policy=Object.freeze({days:180,halfLife:45,samples:5,weight:3,margin:0.15,limit:80});
 function byDomain(db,domain,now=Date.now()){
-  const sql="SELECT c.agent,c.model,c.started,c.status,f.adopted,f.key_fix AS fix,"+
+  const sql="SELECT c.agent,c.model,c.started,c.status,c.input,c.output,c.cached,f.adopted,f.key_fix AS fix,"+
+    "json_extract(r.data,'$.dispatch.effort') AS effort,json_extract(r.data,'$.dispatch.workload') AS workload,"+
+    "json_extract(r.data,'$.dispatch.dsh.reasoning') AS reasoning,json_type(r.data,'$.work') IS NOT NULL AS work,"+
     "json_extract(r.data,'$.advisors.'||c.agent) AS final,"+
     "json_extract(r.data,'$.work.invalid.'||c.agent) AS invalid,"+
     "json_extract(r.data,'$.work.quality.'||c.agent) AS quality "+

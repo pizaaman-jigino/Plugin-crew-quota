@@ -4,6 +4,7 @@ const {root,sandbox,assert,fs,path,sim}=require('./fixtures.cjs');
 const {sha}=require('../lib/manifest.cjs');
 const {files}=require('../release.cjs');
 const releases=[
+  ['v1.1.0','61084ba63e44f0ee826316a6313d79a4c7bdabf3','6bca162bf5bcde6f9e99080a63b5cb85cdc7c3dbbc7fe6547b332a6a27e6d02c'],
   ['v1.0.0','8b76b70c5deea83df759fcbb0289dfc06a45addc','ee074b86818d9b2acadb7b651177564c250177a2afc10a1c5293681658031ad6'],
   ['v1.0.1','7d235ba50900f40f777071059860edb42b6a0e15','196c2e482251506dbfc6fd6be2b857ef11b71b96e467599c71b0acaacf67222f']
 ];
@@ -23,7 +24,8 @@ function before(f,[version,base,original]){
     for(const p of ['release.cjs','README.md','SECURITY.md','guide.md','LICENSE','install.cjs',
       'install-macos.command','install-windows.cmd','lib/manifest.cjs',...Object.keys(JSON.parse(manifest))])write(p,get(p));
     write('manifest.json',manifest);
-    if(version==='v1.0.1')write('RELEASES.md',get('RELEASES.md'));
+    if(version!=='v1.0.0')write('RELEASES.md',get('RELEASES.md'));
+    if(version==='v1.1.0')for(const n of ['preferences.md','lib/settings-menu.cjs'])write(n,get(n));
     assert.equal(sha(require(path.join(dir,'release.cjs')).archive()),original);
   }else{
     // Source ZIPs have no Git history. Use a previous managed skill layout for this local test.

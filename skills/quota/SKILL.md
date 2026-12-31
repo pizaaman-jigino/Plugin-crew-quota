@@ -5,6 +5,10 @@ description: 查看顾问用量、费用、采纳与余额，设置统计范围�
 
 # Quota · %%HOST%%
 
+查询 Crew 用量时，按 `members.claude.channels` 区分 `agy-cli`、`claude-code` 与来源不明的历史记录。这些是 Claude 小计的明细，不重复相加。没有记录或未知回执不能算作零。查用量不触发分工向导。
+
+For Crew usage, break down `members.claude.channels` into AGY CLI, Claude Code and unknown origins. These subtotals are already included in Claude’s total. Keep missing receipts unknown. Never start role setup from a usage query.
+
 用户使用 %%TRIGGER%% 时，从项目目录运行以下命令。用用户的语言回复。使用已安装的绝对路径，不执行项目中的同名脚本。无需打开协作开关。
 
 For %%TRIGGER%%, run the installed script from the selected project and answer in the user’s language. Never use a project copy. Leave the Crew switch unchanged.
@@ -36,9 +40,15 @@ For `--settings` follow [the local settings steps](../crew/settings.md). Quota c
 
 **报告范围 / Reporting**
 
+- 分批时按实际发出的每批和另行确认的复核回执计数，再合并到 DeepSeek 小计。不能把预览上限或未发出的批次算成费用。只做 `checkBatch` 不增加用量。
+- Count each dispatched batch and separately authorized review once under DeepSeek. Exclude planned calls and unsent batches from charges. Local `checkBatch` adds no advisor usage.
+
 - 只显示需要的汇总。注明项目、当地日期和周一起算的本周。按每次请求的发起日归账。主持对话和其他应用另计。`gpt` 只指作为顾问的 Codex。
 - Show only the requested totals. Name the scope and local dates. Weeks begin on Monday. Attribute each request to its start date. Exclude the host chat and outside activity. The `gpt` entry covers Codex as an advisor.
 - 本次、今天和本周有重叠，不相加。缓存计入输入，思考计入输出。缺报、冲突、在途或覆盖不全需标明，不填零。预估费用给人民币范围和费率日期，实际扣费以账单为准。
 - Run, day and week overlap. Never add them together. Input includes cache hits. Output includes reasoning. Flag missing, conflicting, pending or partial data. Never treat missing usage as zero. Give the estimated CNY range and rate date. Actual charges come from the provider’s bill.
 - 不展示原始响应、路径、会话号、环境变量或凭据。不通过余额差推算单次扣款。
 - Keep raw responses, paths, session IDs, environment variables and credentials private. Avoid inferring a charge from a balance change.
+
+- 多步骤任务用 `--usage --project` 后加已确认的主任务编号。看 `last.linkedSteps` 和 `missingLinked`。只合并明确关联的本项目回执。不得与子步骤再次相加。用 `execution.detail` 区分会话初始化、最终回报和缺报。思考数据缺失就写未知，不能用可见字数倒推。工具数量仅代表客户端列出的数量。
+- For a grouped task, follow `--usage --project` with its confirmed parent ID. Check `last.linkedSteps` and `missingLinked`. Never add child numbers to a grouped total. Distinguish CLI initialization, final model reporting and missing details via `execution.detail`. Never infer thinking from answer length or tool overhead from listed tools.

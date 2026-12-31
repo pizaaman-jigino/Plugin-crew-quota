@@ -4,9 +4,15 @@
 
 ## 中文
 
+### 短文和用量
+
+- 说“请 Gemini 把这段改成 100 字以内的邀请，只给正文”。符合条件时，预览会写明精简档和型号。只邀请 Gemini 的短文可以减少上下文和思考量。你可以要求保留原档。复杂分析、专业风险、协作复核和明确要求的高档位不自动降低。
+- 发送前看 AGY 返回的型号和档位。无法核对时会停下。切换会话的设置与生成请求分别核对。不会仅凭助手自称来确认，也无法证明服务商内部用了哪台服务器。
+- 说“把这个项目的三个步骤归在这次用量里”。确认对应的任务、步骤和来源后，只读匹配的回执。已关联的个人版步骤只计一次。缺失、冲突或未知金额都会提示。思考包含在输出里，模型总量不等于可见字数。按量价格仅作估算。
+
 ### 安装与自检
 
-准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能的应用。请从 [发布页](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) 下载带项目名的 ZIP，完整解压。网页聊天窗口无法运行这些本地脚本。
+准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能并能运行脚本的应用。完整解压 v1.3.0 安装包。普通网页聊天无法直接运行本机脚本。
 
 Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也可以在解压目录的终端运行 `node install.cjs`。无需管理员权限。安装器不会替你登录或安装顾问程序。
 
@@ -17,18 +23,50 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 | 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
 | 4 | 全部安装 | 分别写入以上目录 |
 | 5 | [个人设置](preferences.md#中文) | 只调整偏好，不安装 |
+| 6 | 分工与 Claude 渠道 | 逐位设置职责或只修改渠道 |
 
 直接按回车只做离线自检。安装后新开对话，在项目里 [试一次预览](README.md#中文)。菜单找不到技能时，检查是否选择了当前应用，尤其是 Antigravity 的专属入口。
 
+### 批量整理，少做重复工作
+
+先说“只预览，按编号整理这批反馈”。看谁会收到材料、本次预计调用几次，再决定是否付费。按量调用默认关闭。已有分工或明确点名优先。
+
+| 你想做什么 | 允许 DeepSeek 且没有另设分工时 |
+| --- | --- |
+| 给 100 条已有的界面反馈去重 | 一份材料交给 DeepSeek，首轮一次 |
+| 从 80 份架构设计文档提取标题 | 交给 DeepSeek，不要求重写架构 |
+| 整理反馈，再做界面设计 | DeepSeek 整理，设计负责人负责新方案 |
+| 两批数据跨表核对冲突 | 首轮两次，另可确认一次汇总核对 |
+
+主持人把已脱敏条目单独交给 DeepSeek。其他顾问只需任务摘要。请先检查共享说明里是否误放原文。若希望仅由主持人处理，请直接说“这次不要外发”。[批量分工与收费](skills/crew/workflows.md) · [核对编号与金额](skills/crew/local.md)
+
 ### 选择顾问
 
-- **Codex 主持**时，可请 Gemini 或 Claude。两者通过 [Antigravity CLI](https://antigravity.google/docs/cli/reference/) 接入，须先登录。用 `agy models` 核对可用型号，两个模型可能共用平台额度。
-- **Claude Code 主持**时，可请 Gemini 或 Codex。AGY 中的 Claude 也会排除。
-- **Antigravity 主持**时，整个 AGY 顾问通道停用。当前模型是 Gemini 或 Claude 时，可请 Codex。若是 GPT，Codex 也会排除。模型不明时请先确认。
+- **Codex 主持**时，Gemini 通过 [AGY CLI](https://antigravity.google/docs/cli/reference/) 接入。Claude 可以走 AGY，也可以单独走官方 CLI。在 AGY 中用 `agy models` 确认型号，Gemini 和 Claude 可能共用额度。
+- **Claude Code 主持**时，在本机的 Claude Code 会话里输入 `/crew`。可以邀请 Gemini、Codex 或经授权的 DeepSeek。两个渠道的 Claude 都会跳过。
+- **Antigravity 主持**时，AGY 顾问通道停用。使用 Gemini 主持时可请独立的 Claude Code CLI。若当前模型为 Claude，两条 Claude 路径都会跳过。若为 GPT 则跳过 Codex。模型不明时先确认。
 - 要请 **Codex** 做顾问，请用 ChatGPT 账号登录支持 [非交互模式](https://developers.openai.com/codex/noninteractive/) 的本机 Codex。仅 API 密钥登录不适用。检查只识别标准位置的本机程序，发现程序不代表账号有可用额度。
 - **DeepSeek** 可选。用本机可信的密钥管理工具为主应用提供环境变量 `CREW_DEEPSEEK_API_KEY`，再重启应用。调用前检查计划中的次数，只授权你需要的请求。移除变量并重启即可停用。不要把密钥发到对话里。
 
+### 想让 Claude 当顾问？
+
+安装器选 `6`，再选 `2`，只修改邀请 Claude 的渠道。也可以对主助手说“设置分工，Claude 走官方 CLI”。保留 AGY 的用户无需操作。
+
+1. 在自己的电脑上安装 [官方 Claude Code](https://code.claude.com/docs/en/setup)，在它自己的界面登录。Crew 识别 Windows 的 `~/.local/bin/claude.exe` 和 macOS 的 `~/.local/bin/claude`、`/opt/homebrew/bin/claude`、`/usr/local/bin/claude`。仅识别标准路径中的原生程序。
+2. 用 `$crew 只预览，请 Claude 看一眼这段说明` 检查渠道。预览只查程序是否可见，不验证登录或剩余额度。实际邀请前，再确认这次可以使用该账号。
+3. 你确认后，Crew 才在临时目录调用自己的 [Claude Code CLI](https://code.claude.com/docs/en/cli-reference)。使用支持 `--restricted` 的版本（2.1.248 起）。若无法确认官方账号登录、只检测到 API 凭据，或版本不兼容，邀请会停止。请自行在 Claude Code 里核对登录和用量，Crew 不自动重试、换平台或改用 API。
+
+### 换个应用继续
+
+1. 在同一台电脑、同一系统账号下更新用到的入口。打开同一项目文件夹。用本版开始一项任务。
+2. 在原对话说 `$crew 交给 Claude Code 继续`，检查目标、进度、限制和下一步，确认后才交出。等待期间如要改主意，说“撤回交接”。
+3. 去 Claude Code 说 `/crew 查看交接`。核对摘要后说“确认接手”。原窗口随即停止负责这项任务。转到 Codex 或 Antigravity 也一样，换成对应的应用名和前缀即可。
+
+邀请保留 24 小时，确认页 10 分钟有效。换应用后，原编号、验收进度和已用额度不变，付费许可与原会话开关不会转移。需要另行确认新的执行计划。检查正在运行、文件有变、回执不明或原任务已结束时，先回原对话核对。旧版本没有绑定发起会话的任务请在原应用处理。接力不启动其他应用，也不在不同电脑间同步。
+
 ### 看懂用量
+
+派工前显示插件预计发出的首轮请求和可选复核。比如两批整理加一次可选复核，首轮两次，最多三次。想省一点可说“设置节流”，想调整记忆可说“查看项目记忆”。详见 [偏好设置](preferences.md#中文)。
 
 想知道“这个项目用了多少”，请查项目用量。想知道“账号还剩多少”，请明确查询余额。后者只会联系你在设置中允许的来源，默认包括 [Codex](https://developers.openai.com/codex/app-server/)、AGY 和已配置的 [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/)。Claude Code 自己的订阅请在客户端输入 `/usage` 查看。
 
@@ -42,9 +80,15 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 
 ## English
 
+### Short writing and usage
+
+- Try “Ask Gemini for one brief invitation under 100 words. Text only.” Check the profile in the preview. The lean profile is for one Gemini writer. Keep the standard profile on request. Complex analysis, reviews and explicit high-effort choices stay unchanged.
+- Crew verifies the AGY model and effort before sending. The session selection and the generation process have separate checks. A missing selection stops the request. These checks report the local client’s settings and cannot attest to the provider’s internal routing.
+- Ask to group steps in the same project. Confirm the parent, steps and source first. Quota reads the matching counters, removes duplicates and flags missing or conflicting receipts. Output includes thinking when reported. Token totals differ from visible text length. Metered prices are estimates.
+
 ### Install and check
 
-You need [Node.js 24 LTS](https://nodejs.org/) and at least one supported local app. Download the ZIP named after this project from [Releases](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/latest) and extract it. A web chat alone cannot run these scripts.
+You need [Node.js 24 LTS](https://nodejs.org/) and a local app that supports skills and scripts. Extract the entire v1.3.0 ZIP. A web chat alone cannot run these scripts.
 
 Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alternatively, run `node install.cjs` from the extracted folder. The installer runs under your account without administrator access. You install and sign in to each advisor app separately.
 
@@ -55,18 +99,50 @@ Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alterna
 | 3 | [Antigravity](https://antigravity.google/docs/skills/) | `~/.gemini/config/skills/` |
 | 4 | All three | Each folder above |
 | 5 | [My preferences](preferences.md#english) | Edit preferences without installing |
+| 6 | Roles and Claude channel | Set roles one by one or change only the channel |
 
 Press Enter without choosing a number to run an offline check. After installation, open a new chat in a project and [try a preview](README.md#english). If the skills are missing, check that you installed the right entry for your app. Antigravity has its own folder.
 
+### Avoid repeating batch work
+
+Start with “Preview only. Organize this feedback by ID.” Review the recipients and call count before deciding. Paid calls are off by default. Your saved roles and named choices take precedence.
+
+| Goal | With DeepSeek approved and no custom roles |
+| --- | --- |
+| Deduplicate 100 existing design comments | One packet, one DeepSeek call |
+| Extract titles from 80 architecture documents | DeepSeek extracts titles without rewriting the architecture |
+| Sort feedback and redesign the screen | DeepSeek sorts. The designer proposes changes. |
+| Resolve conflicts across two batches | Two initial calls, with one optional review upon confirmation |
+
+The host sends sanitized rows separately to DeepSeek. Other advisors need only a common brief. Check that the brief contains no original rows. To keep the work with the host, say “Do not send this to advisors.” [Routing and calls](skills/crew/workflows.md) · [Check IDs and amounts](skills/crew/local.md)
+
 ### Choose advisors
 
-- **Codex as host** can ask Gemini or Claude through the [Antigravity CLI](https://antigravity.google/docs/cli/reference/). Sign in and run `agy models` to check availability. Both models may share a quota.
-- **Claude Code as host** can ask Gemini or Codex. Crew also excludes Claude served through AGY.
-- **Antigravity as host** disables the AGY advisor channel. With Gemini or Claude active, you can ask Codex. With GPT active, Crew excludes Codex too. Confirm the active model if prompted.
+- **Codex as host** invites Gemini via the [AGY CLI](https://antigravity.google/docs/cli/reference/). Claude can use AGY or a separate Claude Code CLI. Check AGY models with `agy models`. Gemini and Claude on AGY may share usage limits.
+- **Claude Code as host** accepts `/crew` in a local session. It can invite Gemini, Codex or an approved DeepSeek advisor. It skips Claude on both channels.
+- **Antigravity as host** disables AGY as an advisor channel. Gemini can invite the independent Claude Code CLI. An active Claude model excludes both Claude channels. An active GPT model excludes Codex. Confirm an unknown family first.
 - To invite **Codex**, sign in with a ChatGPT account on a version that supports [non-interactive mode](https://developers.openai.com/codex/noninteractive/). API-key-only sign-in is unsupported. The check looks for native programs in standard locations. It cannot confirm your remaining quota.
 - **DeepSeek** is optional. Use a trusted local secret manager to set `CREW_DEEPSEEK_API_KEY` for the host app, then restart the app. Review the number of requests before approving. Remove the variable and restart to disable access. Keep keys out of chat.
 
+### Invite Claude from another app
+
+Select `6`, then `2` in setup to change only the Claude channel. Or ask your host to “Set up roles and use the official CLI for Claude.” Existing AGY users can keep their current channel.
+
+1. Install [Claude Code](https://code.claude.com/docs/en/setup) on your own computer and sign in there. Crew looks for a native executable in `~/.local/bin/claude.exe` on Windows and `~/.local/bin/claude`, `/opt/homebrew/bin/claude` or `/usr/local/bin/claude` on macOS.
+2. Try `$crew Preview only. Ask Claude to check this paragraph.` The preview checks for an executable. Sign-in and remaining usage are unverified. Confirm use of this account for the current task before sending.
+3. Only after confirmation does Crew run your [local Claude Code CLI](https://code.claude.com/docs/en/cli-reference) in a temporary folder. Use a release with `--restricted` (v2.1.248 or later). An unverified login, API-only credentials or an incompatible CLI stops the invitation. Check your account and usage in Claude Code. Crew will never retry automatically or switch providers or credentials.
+
+### Continue in another app
+
+1. Update each app entry under the same OS account on one computer. Open the same project folder. Start a task with this version.
+2. Say `$crew Hand off to Claude Code` in the original chat. Check the goal, progress, limits and next step before confirming. Say “cancel handoff” there if you change your mind.
+3. In Claude Code, say `/crew Show handoffs`. Review the summary and confirm takeover. The previous chat releases the task. Use the same steps with the appropriate names and prefixes for Codex and Antigravity.
+
+Offers expire after 24 hours and confirmation previews after 10 minutes. The run ID, completed checks and usage stay with the project. Approvals and chat switches stay behind. Review a fresh execution plan. Resolve running checks, changed files or uncertain receipts in the original chat. Completed tasks and older unbound tasks cannot transfer. Crew does not launch another app or sync across devices.
+
 ### Understand usage
+
+Preview initial calls and optional follow-ups before consulting anyone. For example, two batches and one optional review mean two initial calls and at most three overall. Ask to “set efficiency mode” or “show project memory”. See [Preferences](preferences.md#english).
 
 Ask for project usage to see local records. Your balance settings control which providers are contacted. The default sources are [Codex](https://developers.openai.com/codex/app-server/), AGY and [DeepSeek](https://api-docs.deepseek.com/zh-cn/api/get-user-balance/) when configured. For Claude Code’s own subscription, use `/usage` in that app.
 
@@ -97,13 +173,13 @@ node install.cjs restore UNDO_ID
 Windows PowerShell
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.1.0.zip
+Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.3.0.zip
 ```
 
 macOS · 将 ZIP 和校验文件放在同一目录 / Keep both files together
 
 ```sh
-shasum -a 256 -c Plugin-crew-quota-v1.1.0.zip.sha256
+shasum -a 256 -c Plugin-crew-quota-v1.3.0.zip.sha256
 ```
 
 **从源码测试和打包 / Test and build from source**

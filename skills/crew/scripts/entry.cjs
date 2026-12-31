@@ -5,7 +5,8 @@ function missing(publicMessage){throw Object.assign(Error(publicMessage),{public
 function describe(input,plan){
   const current=require('./roster.cjs').status();
   const charges=plan.metered?plan.dsh?.requests??1:0;
-  const result={...plan,...current,paidRequests:charges};
+  const calls=require('./efficiency.cjs').counts(plan,input);
+  const result={...plan,...current,calls,paidRequests:charges};
   let session;
   try{session=host.thread();}catch{}
   if(plan.selected.length&&session){
@@ -13,8 +14,9 @@ function describe(input,plan){
     const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?
       Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
     result.preview=createHash('sha256').update(JSON.stringify(stable({scope,session,input,
-      host:current.host,family:current.family,settings:plan.settingsVersion,charges,selected:plan.selected,effort:plan.effort,
-      domain:plan.domain,work:plan.work?.approval}))).digest('hex');
+      host:current.host,family:current.family,settings:plan.settingsVersion,modelChoice:plan.modelChoice,charges,selected:plan.selected,effort:plan.effort,
+      domain:plan.domain,work:plan.work?.approval,batchOwner:plan.batchOwner,workload:plan.workload,
+      material:plan.dsh?.material,reviewMode:plan.dsh?.reviewMode,calls,roles:plan.duties}))).digest('hex');
   }
   return result;
 }
@@ -23,12 +25,19 @@ function authorize(input,plan,preview){
   if(plan.metered&&input.allowPaid!==true)missing('未获按量授权，未发送。 / Paid request blocked. Approval required.');
   const active=describe(input,plan);
   if(!preview||preview!==active.preview)missing('预览缺失或分工有变，请重新预览。 / Missing or changed plan. Preview again.');
+  if(plan.setupPending)missing('请先选择分工、这次点名或跳过。 / Set roles, choose advisors for this task, or skip. Nothing sent.');
+  if(plan.claudeCode&&input.allowClaudeCode!==true)missing('请先确认本次使用本机 Claude Code 和相应额度。 / Confirm use of your local Claude Code account for this task. Nothing sent.');
   return active;
 }
 function cli(){
   const [flag,...opts]=process.argv.slice(2);
   host.init([flag,...opts]);
   if(flag==='--session-id')return host.begin();
+  if(flag==='--verify-agy')return require('./agy-session.cjs').verify();
+  if(flag==='--assignments'){
+    host.thread();
+    return require('./preferences.cjs').cli(false,require('./assignments.cjs').command);
+  }
   if(flag==='--settings'){
     host.thread();
     return require('./preferences.cjs').cli();

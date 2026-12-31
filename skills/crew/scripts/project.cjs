@@ -6,6 +6,9 @@ const {randomUUID,createHash}=require('node:crypto');
 const snap=require('./snapshot.cjs');
 const {runCheck}=require('./verify.cjs');
 const contributions=require('./contributions.cjs');
+const handoff=require('./handoff.cjs');
+const memory=require('./memory.cjs');
+const links=require('./receipt-links.cjs');
 
 const now=()=>new Date().toISOString();
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -76,6 +79,9 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
   // that pointer. No text, account data, or assumed token totals are copied.
   try{
     contributions.setup(db);
+    handoff.setup(db);
+    memory.setup(db);
+    links.setup(db);
     if(!db.prepare('SELECT 1 FROM advisor_coverage WHERE id=1').get()&&
        db.prepare('SELECT 1 FROM sent s WHERE NOT EXISTS(SELECT 1 FROM advisor_counts c WHERE c.run=s.id) '+
          'AND NOT EXISTS(SELECT 1 FROM advisor_reservations r WHERE r.run=s.id) LIMIT 1').get()){
@@ -94,6 +100,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
     need(r.run===id);
     return r;
   }
+  const owned=id=>handoff.check(db,read(id));
   function save(r){
     // Moving on to implementation, completion or closure expires an unused review.
     if(r.stage!=='advised'&&r.dispatch?.dsh?.reviewStatus==='ready'){
@@ -105,7 +112,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
     return r;
   }
   function start(label){
-    return save({run:randomUUID(),label:short(label,80),stage:'new',created:now(),failures:0,checks:[]});
+    return save({run:randomUUID(),label:short(label,80),stage:'new',created:now(),failures:0,checks:[],owner:handoff.owner()});
   }
   const folder=r=>path.join(dir,'copies',uuid(r.run));
   function availableFiles(files,run,claim=false){
@@ -125,14 +132,20 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
   }
   function summary(r){
     const {run,label,stage,updated,failures,progress,next,advisors}=r;
+    const transfer=handoff.info(db,r);
+    if(!transfer.mine)return {run,stage,updated,transfer};
     const operation=r.busy?(alive(r.busy.pid)?'running':'unknown'):undefined;
-    return {run,label,stage,updated,failures,progress,next,advisors,operation,
+    return {run,label,stage,updated,failures,progress,next,advisors,operation,transfer,
       ...(r.work?{work:require('./workshop.cjs').view(r.work)}:{}),
       ...(r.sequence?{sequence:require('./steps.cjs').view(r)}:{}),
       ...(r.busy?.stopRequested ? {stopRequested:true} : {})};
   }
   function detail(r){
-    const state={...summary(r),checks:r.checks};
+    const state=summary(r);
+    if(!state.transfer.mine||state.transfer.pending)return state;
+    const linked=links.list(db,r.run);
+    if(linked.length)state.linkedReceipts=linked.length;
+    state.checks=r.checks;
     if(r.sequence||r.work){
       const steps=require('./steps.cjs');
       try{steps.authorize(r);state.continuation=steps.instruction(r);}catch{}
@@ -169,7 +182,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
           !Object.values(old.advisors||{}).some(s=>s==='unknown'||s==='pending'),
           '这项请求已有记录，未再次发送。请查看原任务进度。');
       }
-      const r=run===undefined?start('单次咨询'):read(run);
+      const r=run===undefined?start('单次咨询'):owned(run);
       fresh(r);
       need(r.stage==='new'&&!r.advisors,'这项任务已咨询过或已进入执行，不能重发。');
       r.advisors=Object.fromEntries(members.map(m=>[m,'pending']));
@@ -188,6 +201,9 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
           const {batches,reasoning,review,reviewEffort}=plan.dsh;
           need(Number.isSafeInteger(batches)&&batches>0&&['low','high','max'].includes(reasoning));
           r.dispatch.dsh={batches,completed:0,reasoning};
+          if(plan.dsh.isolated)r.dispatch.dsh.isolated=true;
+          if(plan.dsh.reviewMode)r.dispatch.dsh.reviewMode=plan.dsh.reviewMode;
+          if(plan.batchOwner==='dsh')r.dispatch.batchOwner='dsh';
           if(review&&binding){
             need(['high','deep'].includes(reviewEffort)&&/^[0-9a-f]{64}$/.test(binding));
             r.reviewBinding=binding;
@@ -214,7 +230,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
   }
   function reserveReview(run,binding){
     return tx(()=>{
-      const r=read(run),d=r.dispatch?.dsh;
+      const r=owned(run),d=r.dispatch?.dsh;
       need(!r.busy&&r.stage==='advised'&&r.advisors?.dsh==='ok'&&d?.reviewStatus==='ready'&&
         d.completed===d.batches&&binding&&binding===r.reviewBinding&&
         Object.values(r.advisors).every(s=>s==='ok'),'没有可用的本轮复核，未发送。');
@@ -229,7 +245,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       return d.reviewEffort;
     });
   }
-  function receipt(run,id,status,usage,slot=id,parts,issue){
+  function receipt(run,id,status,usage,slot=id,parts,issue,details){
     return tx(()=>{
       const r=read(run);
       const d=r.dispatch?.dsh,review=slot==='dsh.review';
@@ -253,6 +269,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
         const saved=db.prepare('UPDATE advisor_counts SET ended=?,status=?,input=?,output=?,cached=? WHERE run=? AND agent=? AND status=?')
           .run(Date.now(),status,known?usage.input:null,known?usage.output:null,known?usage.cached??null:null,run,slot,'pending');
         need(saved.changes===1,'用量回执未能保存，请核对原任务，不要重发。');
+        links.record(db,run,id,slot,known?usage:null,details);
       }
       if(review)d.reviewStatus=status;
       else{
@@ -292,7 +309,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       '请提供本轮要运行的可信测试参数。');
     const plan=hash(tests);
     const job=tx(()=>{
-      const r=read(d.run);fresh(r);
+      const r=owned(d.run);fresh(r);
       need(!r.work&&!r.sequence,'此项任务已绑定分工或连续验收，请沿用原任务的分步验收。');
       need(r.backup,'先备份待改文件，再修改和验收。');
       need(!r.plan||r.plan===plan,'本次验收需使用原测试清单。');
@@ -334,7 +351,10 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
   async function action(d){
     need(d&&typeof d==='object'&&!Array.isArray(d));
     if(['planSteps','advance','pauseSteps','amend'].includes(d.action))
-      return require('./steps.cjs').execute(d,{root,key,tx,read,save,folder,summary,alive,seal,fingerprint,runCheck});
+      return require('./steps.cjs').execute(d,{root,key,tx,read:owned,save,folder,summary,alive,seal,fingerprint,runCheck});
+    if(handoff.actions.has(d.action))return tx(()=>handoff.execute(d,{db,root,key,read,save,folder,summary,fingerprint}));
+    if(memory.actions.has(d.action))return tx(()=>memory.execute(d,{db,key}));
+    if(d.action==='linkUsage')return tx(()=>links.link(db,root,d,owned,fresh));
     if(d.action==='check')return verify(d);
     if(d.action==='status'){
       if(d.run)return detail(read(d.run));
@@ -342,24 +362,11 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       need(Number.isSafeInteger(offset)&&offset>=0);
       const recent=db.prepare('SELECT data FROM runs ORDER BY rowid DESC LIMIT 17 OFFSET ?').all(offset).map(x=>summary(JSON.parse(x.data)));
       const more=recent.length>16?offset+16:undefined;
-      return {project:key.slice(0,12),facts:db.prepare('SELECT id,body,created FROM facts ORDER BY created').all(),recent:recent.slice(0,16),more};
+      return {project:key.slice(0,12),memory:memory.summary(db),recent:recent.slice(0,16),more};
     }
     return tx(()=>{
-      if(d.action==='remember'){
-        need(d.confirmed===true,'只记录你明确确认过的项目决定。');
-        const body=short(d.note);
-        const existing=db.prepare('SELECT id FROM facts WHERE body=?').get(body);
-        if(existing)return existing;
-        need(db.prepare('SELECT count(*) n FROM facts').get().n<64,'请先整理已有的项目决定。');
-        const id=randomUUID();
-        db.prepare('INSERT INTO facts VALUES(?,?,?)').run(id,body,now());return {id};
-      }
-      if(d.action==='forget'){
-        need(d.confirmed===true,'请确认要撤销的项目决定。');
-        return {removed:db.prepare('DELETE FROM facts WHERE id=?').run(uuid(d.id)).changes===1};
-      }
       if(d.action==='begin')return summary(start(d.label));
-      const r=read(d.run);
+      const r=owned(d.run);
       if(d.action==='review'){
         if(r.backup)need(detail(r).stage==='verified','当前版本尚未通过验收或文件已变化。');
         return contributions.review(db,r,d);
@@ -391,7 +398,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       if(d.action==='restore'){
         need(r.backup&&!['restored','partial-restore'].includes(r.stage));
         if(r.work||r.sequence)require('./steps.cjs').authorize(r);
-        const target=folder(r),token=hash([r.run,r.updated,fingerprint(r)]);
+        const target=folder(r),token=hash([r.run,r.updated,r.owner?.nonce,fingerprint(r)]);
         if(d.apply!==true)return {...snap.restore(root,target),preview:token};
         need(d.confirmed===true&&d.preview===token,'请先预览恢复清单并确认，文件有变时重新核对。');
         availableFiles(snap.inspect(root,target).files,r.run);

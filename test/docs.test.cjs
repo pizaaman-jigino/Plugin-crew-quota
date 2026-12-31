@@ -4,6 +4,19 @@ const {assert,sandbox,root,path,fs,paid}=require('./fixtures.cjs');
 const {files,name,filename}=require('../release.cjs');
 const table=files();
 const read=f=>table.get(f).toString('utf8');
+test('the three local workflows ship together with exact names, examples and billing boundaries',()=>{
+  for(const component of ['handoff','efficiency','local-data','memory','estimator'])
+    assert.ok(table.has('skills/crew/scripts/'+component+'.cjs'));
+  const text=read('skills/crew/local.md');
+  for(const name of ['handoffs','previewHandoff','offerHandoff','previewTake','acceptHandoff','cancelHandoff',
+    'memoryStatus','recall','memories','previewMemory','saveMemory'])assert.ok(text.includes(name),name);
+  const guide=read('skills/crew/settings.md');
+  for(const name of ['balanced','suggest','economy','inherit'])assert.ok(guide.includes(name));
+  assert.match(read('README.md'),/接力/);assert.match(read('README.md'),/Hand off/);
+  assert.match(read('guide.md'),/24 hours/);
+  assert.match(read('SECURITY.md'),/不会自动|不自动/);
+  assert.match(read('skills/crew/SKILL.md'),/paidMax/);
+});
 test('one product name, two complete reading paths, working links and examples',()=>{
   assert.ok(name.startsWith('Plugin-crew-quota-v'));
   for(const file of ['README.md','guide.md','RELEASES.md','SECURITY.md','preferences.md']){
@@ -25,7 +38,21 @@ test('one product name, two complete reading paths, working links and examples',
     for(const m of text.matchAll(/```json\n([\s\S]*?)\n```/g))assert.doesNotThrow(()=>JSON.parse(m[1]),n);
   }
   const home=read('README.md');
-  assert.ok(home.includes('/releases/download/'+name.slice('Plugin-crew-quota-'.length)+'/'+filename+')'));
+  const link='/releases/download/'+name.slice('Plugin-crew-quota-'.length)+'/'+filename+')';
+  if(name.includes('-rc.')){
+    assert.match(home,/本机候选版/);assert.match(home,/local candidate/);
+    assert.ok(!home.includes(link));
+    assert.ok(!home.includes('/releases/latest'));
+    assert.ok(table.has('lib/assignment-menu.cjs'));
+    assert.match(read('skills/crew/SKILL.md'),/--assignments/);
+    assert.match(read('skills/crew/settings.md'),/allowClaudeCode/);
+  }else {
+    const sections=home.split('## 中文\n')[1].split('## English\n');
+    for(const section of sections){
+      assert.ok(section.includes(link));assert.ok(section.includes(link.slice(0,-1)+'.sha256)'));
+    }
+    for(const path of ['README.md','guide.md'])assert.doesNotMatch(read(path),/候选版|本机候选包|local candidate|[0-9]-rc\.[0-9]/);
+  }
   for(const cmd of ['$crew ','/crew ','$quota ','/quota ',filename,'install-windows.cmd','install-macos.command']){
     assert.ok(home.split('## 中文\n')[1].split('## English\n').every(s=>s.includes(cmd)),cmd);
   }
@@ -75,4 +102,21 @@ test('public release contains bilingual setup and no plaintext login artifacts',
   assert.match(read('install.cjs'),/Plugin-crew-quota/);
   assert.match(read('install.cjs'),/All three/);
   assert.ok(fs.existsSync(path.join(root,'RELEASES.md')));
+});
+test('batch controls, the runnable checklist and bilingual costs ship in one package',()=>{
+  for(const path of ['bulk-material','batch-check','dsh-work'])assert.ok(table.has('skills/crew/scripts/'+path+'.cjs'));
+  const workflow=read('skills/crew/workflows.md');
+  for(const key of ['dshMaterial','dshBatches','calls.paidInitial','calls.paidMax','--review','checkBatch']){
+    assert.ok(workflow.includes(key),key);
+  }
+  const local=read('skills/crew/local.md');
+  const lines=local.split('\n').filter(s=>s.startsWith('{"action":"checkBatch"'));
+  assert.equal(lines.length,1);
+  const actual=require('../skills/crew/scripts/batch-check.cjs').check(JSON.parse(lines[0]));
+  assert.equal(actual.passesChecks,true);assert.equal(actual.amounts.total,'215');
+  for(const path of ['skills/crew/SKILL.md','skills/quota/SKILL.md'])assert.ok(read(path).includes('checkBatch')||read(path).includes('dshMaterial'));
+  for(const section of read('guide.md').split('## 中文\n')[1].split('## English\n')){
+    assert.ok(section.includes('skills/crew/workflows.md'));assert.ok(section.includes('skills/crew/local.md'));
+  }
+  assert.ok(read('RELEASES.md').includes(name.slice('Plugin-crew-quota-'.length)));
 });

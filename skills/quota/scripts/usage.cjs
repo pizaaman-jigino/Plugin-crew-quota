@@ -2,6 +2,7 @@
 // Read counters and anonymous dispatch IDs only. No project text or account calls.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {DatabaseSync}=require('node:sqlite');
+const linked=require('./linked.cjs');
 const {projectKey}=require('../../crew/scripts/project.cjs');
 const {contributionStats}=require('../../crew/scripts/contributions.cjs');
 const {memberFor}=require('../../crew/scripts/dsh-work.cjs');
@@ -57,6 +58,22 @@ function totals(rows,partial=false,performance=false){
     }
     const unknown=entries.length-reported-(statuses.unavailable||0);
     const m=results[id]={records:entries.length,statuses,reported,unknown};
+    if(id==='claude'){
+      // The same advisor can move between AGY and Claude Code. Use the receipt,
+      // never the current channel preference, and don't add these subtotals twice.
+      m.channels={};
+      for(const row of entries){
+        const key=row.model==='claude-code-default'?'claude-code':
+          /^claude-(?:sonnet|opus)-/.test(row.model)?'agy-cli':'unknown';
+        const part=m.channels[key]??={records:0,reported:0};
+        part.records++;
+        if(!['pending','unavailable','unknown'].includes(row.status)&&valid(row.input)&&valid(row.output)&&
+          valid(row.input+row.output)&&(row.cached==null||valid(row.cached)&&row.cached<=row.input)){
+          part.reported++;part.tokens=(part.tokens||0)+row.input+row.output;
+        }
+      }
+    }
+    linked.metrics(m,entries);
     if(performance){
       // Billing and duration count requests. Score adoption once per assignment,
       // never counting an extra batch or the final check as an unrated advisor.
@@ -95,6 +112,9 @@ function withCounters(dir,read){
     return read(db,table);
   }finally{db.close();}
 }
+function linkRows(db,root,run,origin){
+  return linked.one(db,projectKey(root),run,origin,withCounters);
+}
 function readCounts(dir,since,selected,run,now,performance){
   return withCounters(dir,(db,table)=>{
     if(!table('advisor_counts'))return {rows:[],legacy:true};
@@ -119,9 +139,12 @@ function readCounts(dir,since,selected,run,now,performance){
     if(found.some(x=>!valid(x.started)||typeof x.run!=='string'||!idPattern.test(x.run)||
        !agents.includes(memberFor(x.agent))||!states.includes(x.status)))throw Error();
     const rows=found.filter(x=>x.started<=now);
+    const extras=linked.collect({db,key:path.basename(dir),withCounters,rows,since:boundaries(now),now,selected,selectedId,run,merge});
+    const rollup=extras?.rows||rows;
+    linked.annotate(db,rollup);
     if(performance){
       const feedback=table('advisor_feedback')?db.prepare('SELECT adopted,key_fix AS keyFix FROM advisor_feedback WHERE run=? AND agent=?'):null;
-      for(const row of rows){
+      for(const row of rollup){
         if(row.status==='ok'&&feedback&&agents.includes(row.agent)){
           const score=feedback.get(row.run,row.agent);
           if(score)Object.assign(row,score);
@@ -131,7 +154,7 @@ function readCounts(dir,since,selected,run,now,performance){
     }
     const older=!!db.prepare('SELECT 1 FROM advisor_counts WHERE started<? LIMIT 1').get(since)||
       reservations&&!!db.prepare('SELECT 1 FROM advisor_reservations WHERE started<? LIMIT 1').get(since);
-    return {rows,selectedId,legacy,priorUntil,older,future:found.length-rows.length};
+    return {rows:rollup,selectedId:extras?.selectedId||selectedId,extras,legacy,priorUntil,older,future:found.length-rows.length};
   });
 }
 // A copied receipt can straddle the week boundary. Probe only this week's
@@ -182,7 +205,7 @@ function history({now=Date.now(),root=process.cwd(),storage=path.join(fs.realpat
     asOf:new Date(now).toISOString(),dayBasis:'start-local',prices:pricing,excluded:['host-dialogue','outside-crew'],
     unreadable:0,legacy:0,future:0,duplicates:0,conflicts:0,last:null};
   const all=new Map(),olderSources=[];
-  let lastGap=-1;
+  let lastGap=-1,missingToday=0,missingWeek=0;
   const stat=fs.lstatSync(dir,{throwIfNoEntry:false});
   if(stat){
     if(!stat.isDirectory()||stat.isSymbolicLink()||!samePath(dir))throw Error('unexpected history location');
@@ -191,24 +214,34 @@ function history({now=Date.now(),root=process.cwd(),storage=path.join(fs.realpat
       try{
         if(!entry.isDirectory()||entry.isSymbolicLink())throw Error();
         const source=path.join(dir,entry.name);
-        const {rows,legacy,priorUntil,selectedId,older,future=0}=readCounts(source,start.week,entry.name===current,run,now,performance);
+        const {rows,legacy,priorUntil,selectedId,extras,older,future=0}=readCounts(source,start.week,entry.name===current,run,now,performance);
         if(legacy){
           result.legacy++;
           lastGap=Math.max(lastGap,priorUntil??now);
         }
         result.future+=future;
+        if(extras){
+          const st=extras.stats;
+          result.duplicates+=st.duplicates;result.conflicts+=st.conflicts;result.future+=st.future;
+          missingToday+=st.missingToday;missingWeek+=st.missingWeek;
+          if(st.missing)result.missingLinked=(result.missingLinked||0)+st.missing;
+        }
         if(selectedId){
-          const batch=rows.filter(x=>x.run===selectedId);
-          if(batch.length){
-            const started=Math.min(...batch.map(x=>x.started));
-            result.last={run:selectedId,started:new Date(started).toISOString(),members:totals(batch,false,performance)};
+          const batch=extras?.batch||rows.filter(x=>x.run===selectedId);
+          const gaps=extras?.stats.missingSelected||0;
+          if(batch.length||gaps){
+            const started=batch.reduce((n,x)=>Math.min(n,x.started),Infinity);
+            result.last={run:selectedId,started:batch.length?new Date(started).toISOString():null,
+              members:totals(batch,!!gaps,performance),...(extras?.linked?{linkedSteps:extras.linked}:{}),
+              ...(gaps?{missingLinked:gaps,partial:true}:{})};
+            if(batch.some(x=>x.conflict)||Object.values(result.last.members).some(m=>m.unknown||m.unpriced))result.last.partial=true;
             if(performance){
-              const complete=batch.every(x=>!['pending','unknown'].includes(x.status)&&valid(x.ended)&&x.ended>=x.started&&!x.invalidDuration);
-              result.last.wallMs=complete?Math.max(...batch.map(x=>x.ended))-started:null;
+              const complete=!gaps&&batch.every(x=>!['pending','unknown'].includes(x.status)&&valid(x.ended)&&x.ended>=x.started&&!x.invalidDuration);
+              result.last.wallMs=complete?batch.reduce((n,x)=>Math.max(n,x.ended),0)-started:null;
             }
           }
         }
-        for(const r of rows)if(r.started>=start.week)merge(all,r,result);
+        for(const r of rows)if((r.latest??r.started)>=start.week)merge(all,r,result);
         if(!projectOnly&&older)olderSources.push(source);
       }catch{result.unreadable++;}
     }
@@ -226,7 +259,7 @@ function history({now=Date.now(),root=process.cwd(),storage=path.join(fs.realpat
   // A conflicting row stays unknown only for periods it could belong to.
   // A conflict in yesterday's data cannot spoil today's independent totals.
   const shared=!!(result.unreadable||result.future);
-  const weekGap=lastGap>=start.week,todayGap=lastGap>=start.today;
+  const weekGap=lastGap>=start.week||missingWeek>0,todayGap=lastGap>=start.today||missingToday>0;
   result.today=totals(rows.filter(x=>(x.latest??x.started)>=start.today),shared||todayGap,performance);
   result.week=totals(rows,shared||weekGap,performance);
   const missing=scope=>Object.values(scope).some(m=>m.unknown>0||m.unpriced>0);
@@ -234,4 +267,4 @@ function history({now=Date.now(),root=process.cwd(),storage=path.join(fs.realpat
     todayPartial:shared||todayGap||missing(result.today),weekGap,todayGap};
   return result;
 }
-module.exports={history,totals,boundaries};
+module.exports={history,totals,boundaries,linkRows};
