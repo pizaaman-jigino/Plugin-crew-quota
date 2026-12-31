@@ -28,6 +28,17 @@
 | Claude Code | `/crew 修改个人设置，编程优先请 Codex，学习由当前助手独立完成。` |
 | Antigravity | `/quota 设置，AGY 查额度最多等 90 秒，默认只看当前项目。` |
 
+### Gemini 做哪些事？
+
+说“调整 Gemini 分工”，或在安装器选择 **6 设置分工 → 6 调整 Gemini**。先核对选项再确认。你可以只改这次、这个项目或这台电脑上的个人设置。
+
+- **创意发散，最高中档**（默认）。Gemini 给出不同思路，Codex 和 Claude 做复杂分析与复核。混合任务会拆开分工。
+- **参与更多任务，最高中档**。Gemini 可以参与讲解、调研等工作，仍以中档为上限。
+- **参与更多任务，跟随难度**。恢复原来的自动分配，允许 Gemini 在较难任务中用高档。
+- **沿用上层**。项目跟随个人，个人跟随默认值。降级前，请把设置过的两个范围都恢复为这一项。
+
+这些选项只调整 Crew 邀请的助手。当前应用正在使用的模型不会被切换。明确点名、已设置的分工和必需的独立复核优先。没有合适的助手时先看预览，按量服务一直需要授权。
+
 ### 节流方式
 
 说 `$crew 设置节流`，或在安装器选 `6` 再选 `5`。临时选择优先于项目设置，项目设置优先于个人设置。换模式不会改变你定的职责，也不能授权付费。
@@ -91,6 +102,17 @@ All three apps share personal roles under one OS account. To override one duty, 
 | Codex | `$crew Set my preferences. Prefer Gemini for ideas and Claude for design. Use subscriptions only.` |
 | Claude Code | `/crew Change my preferences. Prefer Codex for coding and handle study questions yourself.` |
 | Antigravity | `/quota Set the AGY quota wait to 90 seconds. Show this project by default.` |
+
+### When should Gemini help?
+
+Say “Change Gemini’s role” or choose **6 Assignments → 6 Gemini role and reasoning level** in the installer. Review the choices before saving. You can change a single request, a project or your personal default.
+
+- **Ideas, up to Medium** (default). Gemini suggests alternatives. Codex and Claude handle complex analysis and review. Mixed requests split the work.
+- **Wider role, up to Medium**. Include other work such as tutoring or research without increasing Gemini’s reasoning level.
+- **Wider role, scale with difficulty**. Restore the previous automatic selection and allow higher Gemini levels on harder tasks.
+- **Inherit**. A project follows your personal choice. Your personal choice follows the default. Reset both scopes to Inherit before a downgrade if you changed them.
+
+These controls affect invited advisors only. Your current host model stays the same. Named advisors, existing duties and required independent reviews take precedence. Check the preview if no suitable advisor is available. Paid services require approval.
 
 ### Call preferences
 

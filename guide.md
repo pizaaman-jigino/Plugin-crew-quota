@@ -6,13 +6,13 @@
 
 ### 短文和用量
 
-- 说“请 Gemini 把这段改成 100 字以内的邀请，只给正文”。符合条件时，预览会写明精简档和型号。只邀请 Gemini 的短文可以减少上下文和思考量。你可以要求保留原档。复杂分析、专业风险、协作复核和明确要求的高档位不自动降低。
+- 说“请 Gemini 把这段改成 100 字以内的邀请，只给正文”。符合条件时，预览会写明精简档和型号。只邀请 Gemini 的短文可以减少上下文和思考量。你可以要求保留原档。复杂任务不使用短文档。默认 Gemini 最高中档。需要让它跟着任务升档时，说“调整 Gemini 分工”，选择“跟随难度”。
 - 发送前看 AGY 返回的型号和档位。无法核对时会停下。切换会话的设置与生成请求分别核对。不会仅凭助手自称来确认，也无法证明服务商内部用了哪台服务器。
 - 说“把这个项目的三个步骤归在这次用量里”。确认对应的任务、步骤和来源后，只读匹配的回执。已关联的个人版步骤只计一次。缺失、冲突或未知金额都会提示。思考包含在输出里，模型总量不等于可见字数。按量价格仅作估算。
 
 ### 安装与自检
 
-准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能并能运行脚本的应用。完整解压 v1.3.0 安装包。普通网页聊天无法直接运行本机脚本。
+准备 [Node.js 24 LTS](https://nodejs.org/) 和至少一款支持本机技能并能运行脚本的应用。完整解压 v1.3.1 安装包。普通网页聊天无法直接运行本机脚本。
 
 Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也可以在解压目录的终端运行 `node install.cjs`。无需管理员权限。安装器不会替你登录或安装顾问程序。
 
@@ -82,13 +82,13 @@ Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。也�
 
 ### Short writing and usage
 
-- Try “Ask Gemini for one brief invitation under 100 words. Text only.” Check the profile in the preview. The lean profile is for one Gemini writer. Keep the standard profile on request. Complex analysis, reviews and explicit high-effort choices stay unchanged.
+- Try “Ask Gemini for one brief invitation under 100 words. Text only.” Check the profile in the preview. The lean profile is for one Gemini writer. Keep the standard profile on request. Complex tasks skip the short-text profile. Gemini normally stays at Medium or below. Say “Change Gemini’s role” and choose “Scale with difficulty” to opt in to higher levels.
 - Crew verifies the AGY model and effort before sending. The session selection and the generation process have separate checks. A missing selection stops the request. These checks report the local client’s settings and cannot attest to the provider’s internal routing.
 - Ask to group steps in the same project. Confirm the parent, steps and source first. Quota reads the matching counters, removes duplicates and flags missing or conflicting receipts. Output includes thinking when reported. Token totals differ from visible text length. Metered prices are estimates.
 
 ### Install and check
 
-You need [Node.js 24 LTS](https://nodejs.org/) and a local app that supports skills and scripts. Extract the entire v1.3.0 ZIP. A web chat alone cannot run these scripts.
+You need [Node.js 24 LTS](https://nodejs.org/) and a local app that supports skills and scripts. Extract the entire v1.3.1 ZIP. A web chat alone cannot run these scripts.
 
 Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Alternatively, run `node install.cjs` from the extracted folder. The installer runs under your account without administrator access. You install and sign in to each advisor app separately.
 
@@ -173,13 +173,13 @@ node install.cjs restore UNDO_ID
 Windows PowerShell
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.3.0.zip
+Get-FileHash -Algorithm SHA256 .\Plugin-crew-quota-v1.3.1.zip
 ```
 
 macOS · 将 ZIP 和校验文件放在同一目录 / Keep both files together
 
 ```sh
-shasum -a 256 -c Plugin-crew-quota-v1.3.0.zip.sha256
+shasum -a 256 -c Plugin-crew-quota-v1.3.1.zip.sha256
 ```
 
 **从源码测试和打包 / Test and build from source**

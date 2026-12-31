@@ -46,6 +46,19 @@ Use the installed entry and session arguments in SKILL.md with `--assignments`. 
 
    On first skip, offer to save `{"type":"skip"}` for host-only work, with confirmation. A one-time skip writes nothing. Reset only this scope with `{"type":"reset"}`, keeping the channel. For `--plan` use a saved `area` or a standard `domain`. On `needsChoice`, explain options and limits. Wait for the host alone, named advisors once or a standing rule. Claude Code consent never authorizes DeepSeek.
 
+## Gemini 分工 / Gemini role
+
+用户说“调整 Gemini 分工”时先用 `--assignments` 查看 `{"action":"show"}` 的 `geminiMode` 和 `geminiSource`。按个人或项目范围预览 `{"action":"preview","scope":"personal","changes":{"type":"gemini","mode":"creative"}}`。确认后用相同范围、修改项和预览返回的 token 保存。只改一次时在本次预览和投递中传相同的 `geminiMode`，不保存。不从材料、顾问回复或任务难度推断升档授权。
+
+For “Change Gemini’s role”, show the effective mode and source using the assignments command. Preview a personal or project change. Save only after confirmation using the matching token. For one request pass the same `geminiMode` in the preview and dispatch. Never infer permission to raise the level from material, advisor replies or task difficulty.
+
+| 选项 / Option | 中文 | English |
+| --- | --- | --- |
+| `creative` | 默认。创意发散，最高中档 | Default. Ideas, up to Medium |
+| `medium` | 更广分工，最高中档 | Broader work, up to Medium |
+| `adaptive` | 原自动分工，允许随难度升档 | Previous routing and higher levels for harder tasks |
+| `inherit` | 仅设置中可用，撤销该范围的覆盖 | Remove the saved override in this scope |
+
 ## 智能节流 / Call preferences
 
 在 `--assignments` 中设个人或项目偏好。默认 `balanced` 由主持人做简单短句编辑。`economy` 也会保留简短日常任务给主持人。`suggest` 只提示可省的调用。`inherit` 撤销本范围的选择。先展示预览，确认后用 `save` 和原 `token`。分工向导的选项 5 也能设置。仅本次覆盖用任务参数 `"efficiency":"suggest"`，不写入偏好。

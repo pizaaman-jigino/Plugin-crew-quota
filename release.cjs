@@ -2,7 +2,7 @@
 // Reproducible, uncompressed ZIP. The only runtime payload is the hand-listed app and checked skill files.
 const fs=require('node:fs'),path=require('node:path'),{crc32}=require('node:zlib');
 const {load,sha,ensure}=require('./lib/manifest.cjs');
-const name='Plugin-crew-quota-v1.3.0', filename=name+'.zip';
+const name='Plugin-crew-quota-v1.3.1', filename=name+'.zip';
 const shell=['README.md','RELEASES.md','SECURITY.md','guide.md','preferences.md','LICENSE','install.cjs','install-macos.command','install-windows.cmd','manifest.json','lib/manifest.cjs','lib/settings-menu.cjs','lib/assignment-menu.cjs'];
 function files(root=__dirname){
   const index=new Map();

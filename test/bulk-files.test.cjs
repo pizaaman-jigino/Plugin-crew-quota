@@ -23,8 +23,11 @@ function env(t){
 test('default text and data files use one batch writer and one subscription checker',t=>{
   const {f,call}=env(t);const p=call('--plan',input);
   assert.equal(p.batchOwner,'dsh');
-  assert.deepEqual(p.selected,['agy','dsh']);
-  assert.deepEqual(p.work.files.map(x=>[x.owner,x.reviewer]),[['dsh','agy'],['dsh','agy']]);
+  assert.deepEqual(p.selected,['claude','dsh']);
+  assert.deepEqual(p.work.files.map(x=>[x.owner,x.reviewer]),[['dsh','claude'],['dsh','claude']]);
+  const wider=call('--plan',{...input,geminiMode:'medium'});
+  assert.deepEqual(wider.selected,['agy','dsh']);
+  assert.deepEqual(wider.work.files.map(x=>[x.owner,x.reviewer]),[['dsh','agy'],['dsh','agy']]);
   assert.equal(p.calls.initial,2);assert.equal(p.calls.paidMax,1);assert.equal(p.dsh.reviewMode,'assigned');
   assert.equal(p.calls.held,'setup');
   const manual=call('--plan',{...input,members:['claude','agy'],work:{tests,files:files.map(x=>({...x,owner:'claude',reviewer:'agy'}))}});

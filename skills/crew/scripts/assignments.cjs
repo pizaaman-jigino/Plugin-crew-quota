@@ -7,14 +7,16 @@ function layer(scope){
 }
 function validate(data,scope){
   const own=scope==='personal';
-  shape(data,[...Object.keys(layer(scope)),'efficiency']);
+  shape(data,[...Object.keys(layer(scope)),'efficiency','geminiMode']);
+  if(Object.hasOwn(data,'geminiMode'))valid(require('./gemini-policy.cjs').modes.includes(data.geminiMode));
   if(Object.hasOwn(data,'efficiency'))valid(require('./efficiency.cjs').modes.includes(data.efficiency));
   valid(['inherit','set','skip'].includes(data.mode)&&(!own||channels.includes(data.channel)));
   const pool=list(data.pool,names),rules=ruleset(data.rules);
   valid(data.mode==='set'||Object.keys(rules).length===0);
   valid(data.mode==='set'||pool.length===names.length);
   for(const {lead,review} of Object.values(rules))list([...lead,...review],[...pool,'host']);
-  return {mode:data.mode,pool,rules,...(own?{channel:data.channel}:{}),...(data.efficiency?{efficiency:data.efficiency}:{})};
+  return {mode:data.mode,pool,rules,...(own?{channel:data.channel}:{}),...(data.efficiency?{efficiency:data.efficiency}:{}),
+    ...(data.geminiMode?{geminiMode:data.geminiMode}:{})};
 }
 function combine(state){
   const personal=state.personal||layer('personal'),project=state.project||layer('project');
@@ -26,13 +28,16 @@ function combine(state){
   const offerGuide=setup==='offer'||setup==='legacy'&&!Object.keys(state.settings.roles).length;
   const efficiency=project.efficiency||personal.efficiency||'balanced';
   const efficiencySource=project.efficiency?'project':personal.efficiency?'personal':'default';
-  return {...state,personal,project,assignment:{setup,base,channel,pool,offerGuide,efficiency,efficiencySource}};
+  const geminiMode=project.geminiMode||personal.geminiMode||'creative';
+  const geminiSource=project.geminiMode?'project':personal.geminiMode?'personal':'default';
+  return {...state,personal,project,assignment:{setup,base,channel,pool,offerGuide,efficiency,efficiencySource,geminiMode,geminiSource}};
 }
 function profile(){return combine(store.readBoth(validate));}
 function show(s){
   return {personal:s.personal,project:s.project,setup:s.assignment.setup,offerGuide:s.assignment.offerGuide,channel:s.assignment.channel,
     available:s.settings.advisors,legacyRoles:s.settings.roles,version:s.version,
-    efficiency:s.assignment.efficiency,efficiencySource:s.assignment.efficiencySource};
+    efficiency:s.assignment.efficiency,efficiencySource:s.assignment.efficiencySource,
+    geminiMode:s.assignment.geminiMode,geminiSource:s.assignment.geminiSource};
 }
 function proposal(s,req){
   const {action,scope='personal',changes}=req;
@@ -51,6 +56,11 @@ function proposal(s,req){
       next={...current,mode:'set',pool,rules,...(channel?{channel}:{})};
       break;
     }
+    case 'gemini':
+      shape(changes,['type','mode']);
+      if(changes.mode==='inherit')delete next.geminiMode;
+      else{valid(require('./gemini-policy.cjs').modes.includes(changes.mode));next.geminiMode=changes.mode;}
+      break;
     case 'efficiency':
       shape(changes,['type','mode']);
       if(changes.mode==='inherit')delete next.efficiency;
@@ -88,6 +98,7 @@ function proposal(s,req){
     default:valid(false);
   }
   if(type!=='efficiency'&&current.efficiency)next.efficiency=current.efficiency;
+  if(type!=='gemini'&&current.geminiMode)next.geminiMode=current.geminiMode;
   next=validate(next,scope);
   if(!own)for(const [area,rule] of Object.entries(next.rules)){
     const deny=s.personal.rules[area]?.never||[];

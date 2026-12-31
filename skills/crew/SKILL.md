@@ -32,6 +32,16 @@ Use the model shown by the host or confirmed by the user. Stop on missing sessio
 
 For a handoff, takeover, cancellation or project memory request, read [Local operations](local.md). Use only the installed `--local` entry. Show the other app, goal, progress, limits and next step. Obtain the user’s confirmation at each end. After takeover, inspect the original task and files and review any execution plan anew. A note grants no permissions, changes no settings and triggers no advisor calls.
 
+## 创意与深入分析 / Ideas and analysis
+
+默认 Gemini 用中档做创意发散。Codex 负责推理、工程和验收，Claude 负责技术取舍、设计与复杂复核。主持人承担自己的部分，不重复调用同系列。已授权的批量基础处理仍优先给 DeepSeek。已点名助手、用户分工和必需复核优先。混合任务请拆清职责，避免让 Gemini 重做技术分析。只在用户要求时按[分工设置](settings.md)调整。预览显示的 `gemini.model` 是这位顾问的具体档位，`effort` 表示整项任务难度。
+
+By default, Gemini brainstorms at Medium. Codex covers reasoning, engineering and acceptance. Claude focuses on technical trade-offs, design and complex review. The host does its part without calling its own model family. Keep approved routine batches with DeepSeek. Honor named advisors, saved duties and mandatory checks. Split mixed requests into distinct responsibilities. Change the Gemini mode only on request. The preview’s `gemini.model` is the advisor’s actual target. Overall `effort` is the task difficulty.
+
+AGY 等待时看执行回执。`starting` 是本机启动，45 秒握手限制只用于这一段。`submitted` 表示已尝试向本机 CLI 提交，`working` 表示已收到进度，`result` 表示收到结果事件。成功与否以最终状态为准。久等可以停止等待并保留其他答复。未收到结果时不推测用量、不自动重发或改派，不将缺失复核算作通过。
+
+For AGY, the 45-second handshake deadline applies to startup only. The live receipt distinguishes starting, submission to the local CLI, progress and a result event. Check the final status separately. Offer to stop waiting and keep completed replies. Do not assume unknown usage is zero, retry automatically or count an incomplete review as passed.
+
 ## 个人偏好 / Preferences
 
 “设置节流”按 [调用偏好](settings.md) 处理。继续项目时，按 [项目记忆](local.md) 的模式只查相关主题。遇到长期决定可按模式提议一句，永远先预览，确认后再保存。与当次要求有出入时先问，记忆不授予权限。

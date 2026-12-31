@@ -14,7 +14,7 @@ function describe(input,plan){
     const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?
       Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
     result.preview=createHash('sha256').update(JSON.stringify(stable({scope,session,input,
-      host:current.host,family:current.family,settings:plan.settingsVersion,modelChoice:plan.modelChoice,charges,selected:plan.selected,effort:plan.effort,
+      host:current.host,family:current.family,settings:plan.settingsVersion,modelChoice:plan.modelChoice,gemini:plan.gemini,charges,selected:plan.selected,effort:plan.effort,
       domain:plan.domain,work:plan.work?.approval,batchOwner:plan.batchOwner,workload:plan.workload,
       material:plan.dsh?.material,reviewMode:plan.dsh?.reviewMode,calls,roles:plan.duties}))).digest('hex');
   }
@@ -42,7 +42,10 @@ function cli(){
     host.thread();
     return require('./preferences.cjs').cli();
   }
-  if(flag==='--check')return require('./roster.cjs').status();
+  if(flag==='--check'){
+    const profile=require('./assignments.cjs').profile();
+    return {...require('./roster.cjs').status(profile),geminiMode:profile.assignment.geminiMode};
+  }
   if(['on','off','status'].includes(flag))return {active:require('./mode.cjs').mode(flag),...host.summary()};
   if(!['--local','--plan','--active','--review'].includes(flag))missing('请使用已安装的 Crew。 / Use the installed Crew skill.');
   if(flag!=='--plan')host.thread();

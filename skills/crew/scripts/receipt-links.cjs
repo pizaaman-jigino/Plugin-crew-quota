@@ -17,7 +17,7 @@ function record(db,run,id,slot,usage,details){
   const choice=hasModel?row.model:null;
   const thinking=count(usage?.output)&&count(details.thinking)&&details.thinking<=usage.output?details.thinking:null;
   db.prepare('INSERT INTO advisor_metrics VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(
-    run,slot,choice,details.profile==='short-text'?'short-text':'standard',
+    run,slot,choice,['short-text','creative'].includes(details.profile)?details.profile:'standard',
     hasModel?'verified':details.selection==='mismatch'?'mismatch':'unknown',
     Number(details.sent===true),safe(details.promptChars),safe(details.promptBytes),
     safe(details.responseChars),thinking,safe(details.turns),safe(details.listedTools),Number(hasModel&&details.terminalModel===true));

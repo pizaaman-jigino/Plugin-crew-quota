@@ -4,13 +4,13 @@
 
 ## 中文
 
-**v1.3.0**　给助手分工，在同一台电脑上切换应用继续做。批量整理可以只交给 DeepSeek。先看预计次数，按量请求由你确认。[版本说明](RELEASES.md#中文)
+**v1.3.1**　Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。说“调整 Gemini 分工”就能更改。项目接力和 DeepSeek 批量处理照常可用。[版本说明](RELEASES.md#中文)
 
 **Crew** 让你正在用的 AI 牵头，邀请其他助手提建议。**Quota** 让你按项目查看这些助手的用量和预估费用。
 
 ### 三步上手
 
-1. 在 Windows 或 Mac 上安装 [Node.js 24 LTS](https://nodejs.org/)。下载并完整解压 [Plugin-crew-quota-v1.3.0.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip)。[校验文件](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip.sha256)
+1. 在 Windows 或 Mac 上安装 [Node.js 24 LTS](https://nodejs.org/)。下载并完整解压 [Plugin-crew-quota-v1.3.1.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip)。[校验文件](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)
 2. Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`。选择你常用的应用，也可以全选。每个人用自己的账号登录。
 3. 在项目里新开对话，按下表选一句「先看分工」的指令试试。**预览不会联系其他助手。**
 
@@ -42,13 +42,13 @@
 
 ## English
 
-**v1.3.0**　Assign roles and pick up a project in another app on this computer. DeepSeek can handle routine batches on its own. Review the call count and approve paid requests before sending. [Release notes](RELEASES.md#english)
+**v1.3.1**　Gemini brainstorms at Medium. Codex and Claude handle deeper analysis and review. Say “Change Gemini’s role” to customize it. Hand off projects and delegate approved batches to DeepSeek as before. [Release notes](RELEASES.md#english)
 
 **Crew** lets the AI you already use ask other assistants for a second opinion. **Quota** tracks those requests and estimates costs by project.
 
 ### Get started
 
-1. Install [Node.js 24 LTS](https://nodejs.org/) on Windows or macOS. Download and extract [Plugin-crew-quota-v1.3.0.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip). [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.0/Plugin-crew-quota-v1.3.0.zip.sha256)
+1. Install [Node.js 24 LTS](https://nodejs.org/) on Windows or macOS. Download and extract [Plugin-crew-quota-v1.3.1.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip). [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)
 2. Open `install-windows.cmd` on Windows or `install-macos.command` on Mac. Choose your usual app or install the skills for all three. Sign in with your own accounts.
 3. Start a new chat in a project and try the preview below. **Previews never contact other assistants.**
 

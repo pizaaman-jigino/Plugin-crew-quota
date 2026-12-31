@@ -173,12 +173,44 @@ function intercept(){
     trace(id);
     let got='';
     child.stdin.on('data',part=>{got+=part;});
+    if(id==='agy'&&mode==='idea-handshake-timeout'){
+      // Only the 45-second startup timer is shortened in this sandbox.
+      const original=globalThis.setTimeout;
+      globalThis.setTimeout=(fn,delay,...rest)=>{
+        if(delay!==45000)return original(fn,delay,...rest);
+        globalThis.setTimeout=original;
+        setImmediate(()=>{assert.equal(got,'');fn();});
+        return {};
+      };
+      return child;
+    }
     child.stdin.on('finish',()=>setImmediate(()=>{
       assert.ok(got.length>8);
+      if(id==='agy'&&mode==='idea-disconnect'){
+        child.stdout.write(JSON.stringify({event:'step_update',step_update:{state:'ACTIVE'}})+'\n');
+        child.stdout.end();child.emit('close',1);return;
+      }
       if(mode==='private-notes')assert.doesNotMatch(got,/内部示例词|LOCALCARD|MEMORYNOTE|memory_entries|efficiencySource|medianTokens/);
       if(mode==='duties'){
         assert.match(got,id==='claude'?/本轮只负责独立复核/:/本轮负责主做/);
         assert.doesNotMatch(got,/作品集|AGY）|settingsVersion|\.crew-quota|内部称谓/);
+      }
+      if(mode==='idea-split'){
+        const arg=args[args.indexOf('--model')+1];
+        if(id==='agy'){
+          assert.equal(arg,'gemini-4-neon-medium');
+          assert.ok(args.includes('--agent'));
+          const key=args[args.indexOf('--agent')+1];
+          assert.match(key,/^crew-ideas-[a-f0-9]{16}$/);
+          assert.match(got,/只负责创意发散/);assert.doesNotMatch(got,/负责独立推理和可行性复核/);
+          const profile=fs.readFileSync(path.join(opts.cwd,'.agents','agents',key+'.md'),'utf8');
+          assert.match(profile,/excludeDefaultComponents: true/);
+          assert.doesNotMatch(profile,/头脑风暴|复杂架构/);
+        }else{
+          assert.equal(id,'claude');assert.equal(arg,'claude-opus-5-5-high');
+          assert.ok(!args.includes('--agent'));
+          assert.doesNotMatch(got,/只负责创意发散/);assert.match(got,/负责独立推理和可行性复核/);
+        }
       }
       if(mode==='custom'){
         assert.match(got,/Reply in English/);assert.match(got,/Use a short answer/);

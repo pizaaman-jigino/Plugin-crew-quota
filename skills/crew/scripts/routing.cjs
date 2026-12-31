@@ -77,6 +77,14 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   const preferred=!manual&&route==='auto'&&settings?.roles[domain];
   const first=preferred&&require('./preferences.cjs').ids[preferred];
   const custom=first&&eligible.includes(first);
+  const gemini=require('./gemini-policy.cjs');
+  const focusMode=!legacy&&!manual&&route==='auto'&&!preferred&&gemini.choice(input,profile).mode==='creative';
+  const topic=focusMode&&gemini.intent(input,domain,detected,evidence);
+  const creative=!!(topic?.ideas&&workload!=='bulk');
+  const analysis=topic?.deep||workload==='mixed'&&domain!=='ideas';
+  const pinned=Array.isArray(files)&&files.some(x=>x?.owner||x?.reviewer);
+  const specialists=['claude','gpt'].filter(id=>eligible.includes(id));
+  const analyst=specialists[0];
   let wanted,reason;
   if(manual){
     const members=input.members;
@@ -90,6 +98,20 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   }else if(!custom&&route==='auto'&&workload==='bulk'&&allowPaid&&available.includes('dsh')){
     // Volume by itself is not a reason to spend two subscription calls.
     wanted=['dsh'];reason='bulk';
+  }else if(focusMode&&!pinned){
+    // Pick only the missing skill. The host already owns its share of the work.
+    // A creative request may also need reasoning. Never duplicate the full job.
+    const deep=effort==='deep';
+    const audit=detected.verify||['numbers','review'].includes(domain)||evidence.required||evidence.count>0;
+    const hasData=workload==='mixed'||input.dshMaterial!==undefined||input.dshBatches!==undefined||input.dshReview===true;
+    const wantsCheck=(hasData||audit)&&eligible.includes('dsh');
+    const ideas=creative&&eligible.includes('agy');
+    wanted=[];
+    if(ideas)wanted.push('agy');
+    const routineCheck=wantsCheck&&!deep&&effort!=='high'&&['numbers','review'].includes(domain)&&!hasData;
+    if((!ideas||analysis)&&!routineCheck&&analyst)wanted.push(...(deep?specialists:[analyst]));
+    if(wantsCheck)wanted.push('dsh');
+    reason=ideas?(analysis?'ideas-and-review':'ideas'):deep?'complex':wantsCheck?'check':'specialist';
   }else if(legacy||route==='all'||effort==='deep'){
     wanted=available;
     reason=legacy?'legacy':route==='all'?'all':'complex';
@@ -107,7 +129,8 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   if(input.work&&!manual&&route==='auto'&&preferred!=='host'&&wanted.filter(id=>eligible.includes(id)).length<2){
     // An independent checker is mandatory. Only a subscription member can be
     // added by this rule and the resulting roster must be confirmed in preview.
-    const checkers=batchFile?['agy','claude','gpt']:pair[domain].concat('gpt','claude','agy');
+    const checkers=focusMode&&!pinned?['claude','gpt','agy']:
+      batchFile?['agy','claude','gpt']:pair[domain].concat('gpt','claude','agy');
     for(const id of checkers){
       if(id!=='dsh'&&eligible.includes(id)&&!wanted.includes(id))wanted.push(id);
       if(wanted.filter(k=>eligible.includes(k)).length>=2)break;
@@ -117,17 +140,18 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   // Eligibility is resolved before any availability probe. Never replace a
   // missing subscription with a paid provider, or retry a failed consultation.
   let selected=eligible.filter(id=>wanted.includes(id));
-  if(!allowPaid&&!manual&&wanted.length>1&&selected.length===1&&eligible.length===2){
+  if(!focusMode&&!allowPaid&&!manual&&wanted.length>1&&selected.length===1&&eligible.length===2){
     selected=eligible;
     reason='subscription-only';
   }
-  if(!selected.length&&!manual&&preferred!=='host'){
+  if(!selected.length&&!manual&&preferred!=='host'&&!focusMode){
     const fallback=pair[domain].concat('gpt','agy','claude').find(id=>id!=='dsh'&&eligible.includes(id));
     if(fallback){selected=[fallback];reason='subscription-only';}
   }
   if(!selected.length)reason='host-only';
   if(custom)selected=[first,...selected.filter(id=>id!==first)];
   return {domain,effort,reason,selected,skipped:available.filter(id=>!selected.includes(id)),
+    ...(creative&&selected.includes('agy')&&!input.work?{ideasOnly:true}:{}),
     ...(batchFile?{batchOwner:'dsh'}:{}),
     ...(preferred?{preference:{advisor:preferred,applied:!!custom||preferred==='host'}}:{}),
     metered:selected.includes('dsh'),evidence,...(workload!=='normal'?{workload}:{})};

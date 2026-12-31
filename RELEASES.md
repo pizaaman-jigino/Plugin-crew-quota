@@ -4,6 +4,15 @@
 
 ## 中文
 
+### v1.3.1 · Gemini 专注创意发散
+
+- 默认由 Gemini 用中档提供创意和备选方向。深度推理与复杂复核优先交给 Codex 和 Claude，当前主持人承担自己的部分。已授权的批量基础工作仍优先交给 DeepSeek。
+- 在“设置分工”里选择 Gemini 的参与范围和档位。可只改一次、当前项目或个人默认值。点名、已有分工和必需复核仍然有效。按量请求仍需授权。
+- 创意任务使用精简上下文。运行回执区分启动、提交和返回，便于排查等待。不会因超时自动换人或重发。
+- 升级时请更新用到的所有应用入口，再新开对话。要退回较早版本，先把新版的个人和项目 Gemini 选项设为“沿用上层”。
+
+[下载 v1.3.1](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)
+
 ### v1.3.0 · 自定分工、跨应用接力与批量处理
 
 - 第一次协作可按助手指定主做、复核和不参与的事项。可跳过引导，也能单独调整项目。邀请 Claude 时，可选择 AGY 或官方 Claude Code CLI。
@@ -32,6 +41,15 @@
 Windows 和 macOS 首版支持 Codex、Claude Code、Antigravity。Crew 根据主持平台选择其他顾问。Quota 按项目统计顾问用量。历史版本继续使用发布时的包名和校验值。
 
 ## English
+
+### v1.3.1 · Gemini for brainstorming
+
+- Gemini uses Medium for ideas and alternatives by default. Codex and Claude handle deeper reasoning and review, with the host covering its own part. DeepSeek remains the first choice for approved routine batches.
+- Choose a Gemini role and reasoning level for one request, one project, or your account. Named advisors, saved roles and required checks take precedence. Paid calls still need approval.
+- A lean profile trims the context for brainstorming. Live receipts distinguish startup, submission and response. A timeout never starts an automatic retry or switches providers.
+- Upgrade every host you use and open a new chat. Before rolling back, reset any new personal and project Gemini choices to Inherit.
+
+[Download v1.3.1](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)
 
 ### v1.3.0 · Personal roles, handoffs and batch work
 

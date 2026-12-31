@@ -62,6 +62,7 @@ function run(file, cwd, prompt, signal, model, id, onActivity, agent, onDiagnost
       if (done) return;
       done = true;
       clearTimeout(startup);
+      trace.finish();
       signal.removeEventListener('abort', fail);
       process.off('exit', onExit);
       if (ok && answer && !signal.aborted) return resolve(answer);
@@ -127,14 +128,14 @@ function run(file, cwd, prompt, signal, model, id, onActivity, agent, onDiagnost
   });
 }
 
-async function askVia(id, prompt, { signal, timeoutMs, effort = 'standard', onActivity, shortText=false, onDiagnostics, beforeSend } = {}) {
+async function askVia(id, prompt, { signal, timeoutMs, effort = 'standard', onActivity, shortText=false, creative=false, onDiagnostics, beforeSend } = {}) {
   require('./host.cjs').guard(id);
   const model = id === 'claude' ? claudeModelFor(effort) : modelFor(effort,shortText);
   if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('AGY 需要文字问题');
   if (timeoutMs !== undefined && (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2147483647))
     throw new Error('AGY 超时时间无效');
   let cwd, timer, file, agent;
-  if(shortText&&(id!=='agy'||effort!=='standard'))throw Error('Invalid short text selection');
+  if((shortText||creative)&&(id!=='agy'||effort!=='standard'||shortText&&creative))throw Error('Invalid AGY profile');
   try { file = installed(); } catch { /* No paths in errors. */ }
   if (!file) throw new Error('未找到本机 AGY 程序');
   try {
@@ -145,7 +146,7 @@ async function askVia(id, prompt, { signal, timeoutMs, effort = 'standard', onAc
     const parent = fs.realpathSync.native(os.tmpdir());
     if (!path.isAbsolute(parent)||parent.startsWith('\\\\')) throw new Error();
     cwd = fs.mkdtempSync(path.join(parent, 'crew-agy-'));
-    if(shortText)agent=require('./brief-mode.cjs').stage(cwd);
+    if(shortText||creative)agent=require('./brief-mode.cjs').stage(cwd,creative?'creative':'short-text');
     return await run(file, cwd, prompt, stop, model, id, onActivity, agent?.name, onDiagnostics, beforeSend);
   } catch (error) {
     if (signal?.aborted) throw new Error('AGY 已取消');

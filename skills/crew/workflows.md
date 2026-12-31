@@ -5,6 +5,7 @@
 | 参数 / Option | 中文 | English |
 | --- | --- | --- |
 | `effort` | 按难度选 `standard`、`high` 或 `deep`。 | Pick the lowest suitable level. |
+| `geminiMode` | 按用户要求，仅本次用 `creative`、`medium` 或 `adaptive`。 | Override the Gemini role for one request only when asked. |
 | `route` | `auto` 按需选人，`all` 仅用于用户明确要求全员时。 | Use `auto` by default. Use `all` only on request. |
 | `members` | 按点名选择 `agy`、`claude`、`gpt`、`dsh`。不能与 `all` 同用。 | Specify named advisors instead of `all`. |
 | `adaptive:false` | 不参考项目历史。 | Ignore project history. |

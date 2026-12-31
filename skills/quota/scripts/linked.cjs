@@ -118,7 +118,7 @@ function annotate(db,rows){
     const r=stmt.get(x.run,x.agent);
     if(!r)continue;
     const confirmed=r.selection==='verified'&&r.choice===x.model&&split(r.choice)?.level;
-    const evidence={profile:r.profile==='short-text'?'short-text':'standard',
+    const evidence={profile:['short-text','creative'].includes(r.profile)?r.profile:'standard',
       selection:confirmed?'verified':r.selection==='mismatch'?'mismatch':'unknown',sent:r.sent===1};
     if(confirmed){evidence.model=r.choice;evidence.source=r.terminal===1?'result':'cli-init';}
     for(const [k,v] of Object.entries({promptChars:r.chars,promptBytes:r.bytes,responseChars:r.response,turns:r.turns,listedTools:r.listed}))

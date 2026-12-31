@@ -5,7 +5,7 @@ function models(plan){
   const result=new Map();
   for(const id of plan.selected){
     if(id==='gpt')result.set(id,'codex-default');
-    if(id==='agy')result.set(id,require('./agy.cjs').modelFor(plan.effort,plan.shortText));
+    if(id==='agy')result.set(id,require('./agy.cjs').modelFor(plan.gemini?.effort??plan.effort,plan.shortText));
     if(id==='claude')result.set(id,plan.claudeCode?'claude-code-default':require('./agy.cjs').claudeModelFor(plan.effort));
     if(id==='dsh')result.set(id,'deepseek-flash');
   }
