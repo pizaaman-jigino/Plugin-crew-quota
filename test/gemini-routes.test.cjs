@@ -6,6 +6,20 @@ const policy=require('../skills/crew/scripts/gemini-policy.cjs');
 const {models}=require('../skills/crew/scripts/estimator.cjs');
 const {tracker}=require('../skills/crew/scripts/agy-measure.cjs');
 const none={count:0,required:false,state:'none'};
+test('length limits do not turn brainstorming into paid data processing',()=>{
+  for(const task of ['活动创意，每个名字一句，合计 １２０ 字以内','写三个创意，合计一百二十个汉字。','Brainstorm ideas, at most 100 words in total']){
+    const p=route(task,{allowPaid:true});
+    assert.deepEqual(p.selected,['agy']);assert.equal(p.metered,false);
+    assert.equal(p.gemini.profile,'creative');assert.equal(p.gemini.effort,'standard');
+  }
+});
+test('keep real totals, calculations, and bulk work with a writing limit',()=>{
+  const {classify}=require('../skills/crew/scripts/routing.cjs');
+  for(const task of ['合计120元','合计120字的稿费','每段5 × 120字是多少','先脑暴再核算总预算，合计不超过 120 字'])
+    assert.equal(classify(task).verify,true,task);
+  for(const task of ['提取100份文档的信息，合计不超过120个汉字。','统计100条记录的总字数'])
+    assert.deepEqual(route(task,{allowPaid:true},undefined,'standard').selected,['dsh']);
+});
 const route=(task,params={},pool=['agy','claude','dsh'],effort='deep')=>{
   const input={task,...params};
   return policy.describe(select(input,pool.map(id=>({id})),effort,none),policy.choice(input));

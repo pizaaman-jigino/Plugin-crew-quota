@@ -19,6 +19,17 @@ function setup(t){
   return {f,call,set,legacy,begin};
 }
 const mixed={task:'先头脑风暴三个玩法方向，再做复杂架构设计与深度复核',effort:'deep'};
+test('a word cap keeps one Medium creative slot with paid advisors available',t=>{
+  const {call,legacy}=setup(t);
+  legacy();
+  const input={"task":"为虚构的校园夜读活动发散三种完全不同的互动创意。每种只写一个名字和一句玩法，合计不超过120个汉字。不调用工具。","domain":"ideas","route":"auto","effort":"standard","allowPaid":false};
+  for(const allowPaid of [false,true]){
+    const p=call('--plan',{...input,allowPaid},{env:paid});
+    assert.deepEqual(p.selected,['agy']);assert.equal(p.calls.initial,1);
+    assert.equal(p.calls.paidMax,0);assert.equal(p.gemini.profile,'creative');
+    assert.equal(p.gemini.model,medium);assert.equal(p.calls.held,null);
+  }
+});
 test('simulated delivery pins Neon Medium while Claude keeps Opus High, then reads independent receipts',t=>{
   const {f,call,legacy,begin}=setup(t);
   assert.equal(call('--plan',mixed).calls.held,'setup');

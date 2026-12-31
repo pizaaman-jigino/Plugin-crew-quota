@@ -36,13 +36,21 @@ function requested(task){
     .replace(/(?:不需要|不必|不用|无需|不要|别|禁止|暂不|不做|不作)(?:任何|额外|再|另外|重新|做|进行){0,3}(?:修改代码|改代码|重构代码|编写代码|重写代码|重做界面|重新设计|设计(?:新)?界面|创意|设计|创作|润色|编程|改写|写代码|给建议)/g,' ')
     .replace(/\b(?:without|no|do not|don't)\s+(?:(?:any|additional|new|further)\s+)*(?:redesign(?:ing)?|design(?:ing)?|writing code|code changes|rewrit(?:e|ing)|refactor(?:ing)?)\b/gi,' ');
 }
+// A writing limit such as "合计不超过120个汉字" is neither an invoice
+// nor a batch of 120 items. Only remove the length in the classifier's copy.
+const lengthLimit=/(?:(?:合计|总计|总共|一共|共)\s*)?(?:(?:不超过|不多于|至多|最多|限于|限|约|少于|控制在|上限为?)\s*)?[0-9零一二三四五六七八九十百千万两]{1,12}\s*(?:个\s*)?(?:汉字|中文字|字符|字|单词|词)(?:以内|以下|左右|为限)?(?=$|[\s、。.,;:!?“”()])/gu;
+function routingText(task){
+  const text=task.normalize('NFKC');
+  if (/\d\s*[×÷+*/%]\s*\d/u.test(text))return text;
+  return text.replace(lengthLimit,' ');
+}
 function actions(input){
-  const task=input.task.normalize('NFKC');
+  const task=routingText(input.task);
   if(!isCollection(input,task))return task;
   return requested(task).replace(existingMaterial,'材料');
 }
 function workload(input,evidence) {
-  const task=input.task.normalize('NFKC');
+  const task=routingText(input.task);
   if(!isCollection(input,task))return {kind:'normal'};
   const needsEvidence=evidence.required&&evidence.state!=='provided';
   // Designing a tool that processes records is distinct from processing the
@@ -115,4 +123,4 @@ function memberFor(slot){
   return typeof slot==='string'&&/^dsh\.[1-9]\d*$/.test(slot)&&
     Number.isSafeInteger(Number(slot.slice(4)))&&Number(slot.slice(4))>=2?'dsh':slot;
 }
-module.exports={workload,analyze,jobText,memberFor,actions};
+module.exports={workload,analyze,jobText,memberFor,actions,routingText};

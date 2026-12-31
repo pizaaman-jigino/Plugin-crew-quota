@@ -4,6 +4,7 @@
 // No document or advisor output can override a routing constraint. The host
 // may refine one subscription slot after these rules have been applied.
 const known=['agy','claude','gpt','dsh'];
+const {routingText}=require('./dsh-work.cjs');
 const pair={
   ideas:['agy','claude'], study:['agy','dsh'], research:['agy','dsh'],
   design:['claude','agy'], code:['claude','dsh'], review:['dsh','claude'],
@@ -19,7 +20,7 @@ const lookup=/市场(?:调研|调查|份额|规模|数据|行情)|竞品(?:调�
 const naming=/(?:起|取|想)(?:一?个|几个|三[个种]|一?组)?(?:项目|产品|角色|人物|中文|英文)?名(?:字|称)?|命名建议/;
 const needsMath=/一共(?:几|多少)|总共(?:几|多少)|推导.{0,4}公式|计算.{0,10}(?:合计|开支|总额|上限|利润)|每(?:份|日|月|人).{0,12}\d/;
 function classify(task){
-  const text=task.normalize('NFKC');
+  const text=routingText(task);
   const arithmetic=numeric.test(text)||needsMath.test(text)||/加起来.{0,6}(?:多少钱|总额|合计)/u.test(text);
   const verify=checks.test(text)||arithmetic||/查漏补缺|有没有遗漏|前后矛盾|逻辑问题|校验数据/.test(text);
   const needsSources=lookup.test(text);
@@ -62,7 +63,7 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   const ordinaryFiles=workload==='bulk'&&!manual&&route==='auto'&&dataFiles(files)&&
     files.every(f=>!Object.hasOwn(f,'owner')&&!Object.hasOwn(f,'reviewer'));
   if(profile){
-    const text=input.task.normalize('NFKC');
+    const text=routingText(input.task);
     const topics=new Set([detected.domain,domain]);
     for(const [topic,pattern] of Object.entries({code,design,ideas,study:learning,research:lookup,numbers:numeric,review:checks}))
       if(pattern.test(text))topics.add(topic);

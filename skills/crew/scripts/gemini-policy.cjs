@@ -4,12 +4,12 @@
 const modes=Object.freeze(['creative','medium','adaptive']);
 function choice(input,profile){
   const once=Object.hasOwn(input,'geminiMode');
-  const mode=once?input.geminiMode:(profile?.assignment.geminiMode??'creative');
+  const mode=once?input.geminiMode:(profile?.assignment?.geminiMode??'creative');
   if(!modes.includes(mode)){
     const publicMessage='请核对 Gemini 分工。 / Choose a valid Gemini mode.';
     throw Object.assign(Error(publicMessage),{publicMessage});
   }
-  return {mode,source:once?'once':(profile?.assignment.geminiSource||'default')};
+  return {mode,source:once?'once':(profile?.assignment?.geminiSource||'default')};
 }
 function tier(mode,effort){
   if(!modes.includes(mode)||!['standard','high','deep'].includes(effort))throw Error('Invalid model setting');
