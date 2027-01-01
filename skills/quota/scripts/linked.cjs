@@ -8,7 +8,7 @@ const table=(db,name)=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='tab
 // at least four characters per JSON batch ("x",), other advisors and one review.
 // This is a defensive read limit, never a permission to make or repeat a call.
 const maxBatches=60000/4,maxSlots=maxBatches+4;
-const slot=name=>typeof name==='string'&&(/^(?:dsh(?:\.review)?|claude|agy|gpt)$/.test(name)||
+const slot=name=>typeof name==='string'&&(require('../../crew/scripts/provider-list.cjs').known(name)||/^(?:dsh(?:\.review)?|claude|agy|gpt)$/.test(name)||
   /^dsh\.(?:[2-9]|[1-9]\d+)$/.test(name)&&Number(name.slice(4))<=maxBatches);
 const fields='run,agent,started,ended,status,input,output,cached,model';
 function exact(db,run){

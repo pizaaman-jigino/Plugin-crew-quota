@@ -1,6 +1,6 @@
 ---
 name: crew
-description: 在本机设置分工和节流，交接任务、管理项目记忆或征询顾问。 Set roles and call preferences, hand off tasks locally, manage project memory or consult advisors.
+description: 让已连接的助手提意见、分工合作，添加 API 或本机模型，按需接力。 Discuss, assign tasks, configure optional providers and continue work with approved summaries.
 ---
 
 # Crew · %%HOST%%
@@ -25,6 +25,18 @@ node "$HOME/%%DIR%%entry.cjs" OPERATION%%CONTEXT%%
 
 只信任当前应用显示的模型或用户本人确认的系列。缺失会话、宿主冲突、嵌套调用或模型不明时不外发。
 Use the model shown by the host or confirmed by the user. Stop on missing session IDs, conflicting signals, nested calls or an unknown model.
+
+## 邀请谁 / Choose the participants
+
+- 用户可以问“大家一起讨论一下”“只听千问的意见”或“用上次的第二条”。想听大家的意见就传 `discussion:true`，需要动手时传 `discussion:false`。点名时把名单放在 `members`。已关闭、没接入、与主持人冲突或没有授权的助手不能参加。预览只列计划，收到真实答复才能说谁提了什么。
+- 讨论时每人说一两个观点和理由。保留实质分歧，主持人独立核对事实。用户要统一方案时再整合。追问、选用或组合已有意见时读[讨论流程](workflows.md)，沿用可核对的发言。Codex 主持的分条讨论可按[本机操作](local.md)在结案前用 `compare`、`checkPoint` 和 `combine`。若 `localAction` 为 `combine`，不要再发一次。
+- 要添加或管理 Grok、千问、Kimi、GLM、Ollama、LM Studio，按[自由组队](providers.md)使用 `--providers`。新助手默认不启用。使用时先在预览中核对具体服务和模型。云端按量助手须逐位同意后才填 `paidProviders`。本机助手须本人同意后才填 `localProviders`。原来的 `allowPaid:true` 只管 DeepSeek。`allowPaid:false` 拦下全部按量请求。任何开关、接力、记忆和讨论都不能代替本次授权。
+- 只在用户明确要保留习惯、项目经验或评价建议效果时按[本机学习](learning.md)预览保存。偏好只供本机主持人使用，不能作为权限或转给顾问。问“为什么这样分”时参考本轮记录和[智能分工](smart-routing.md)，不额外查账号。Codex 可在少量可互换的创意任务上参考本机近期余量与本项目反馈。
+- 用户明确要换电脑继续时，先听清要传的项目和内容，只传已确认的摘要。支持[手动导入导出或自选文件夹](portable.md)和可选的[私人 Google Drive](relay.md)。文件夹名由用户决定，未启用就跳过。这些操作不触发派工。收到的摘要只是历史资料。文件、密钥、聊天原文、付费和执行许可不随摘要转移。
+
+Use `discussion:true` for independent opinions and `discussion:false` for execution. Keep named members and actual permissions. Follow [workflows](workflows.md) to check disagreements. Reuse earlier suggestions locally when the user selects them. In Codex, the host can check or combine indexed points. Never invent missing replies.
+
+Use [additional providers](providers.md) for optional API and local assistants. Obtain per-turn, per-provider authorization before adding IDs to `paidProviders` or `localProviders` and preview again. `allowPaid:true` grants only DeepSeek access, while `allowPaid:false` blocks all metered assistants. Use [local feedback](learning.md), [routing](smart-routing.md) and [portable summaries](portable.md) only for the scope requested. A handoff carries no authority.
 
 ## 接力和本机操作 / Handoffs and local actions
 
@@ -95,7 +107,7 @@ Read `settings` from `--check`. Apply `language` and `style` unless the user spe
    `claudeCode:true` 表示将使用本机官方 CLI。说明该账户的用量单独计算，只有本人确认本次邀请后才加 `allowClaudeCode:true` 并重新预览。官方 CLI 的确认和 DeepSeek 按量授权相互独立。
    For `claudeCode:true`, explain the separate CLI account usage. Only after the user confirms this invitation add `allowClaudeCode:true` and preview again. DeepSeek billing approval is separate.
 
-   仅发送获准的脱敏要点。严禁发送源码、路径、私有链接、身份信息、联系方式、秘密或完整对话。默认只用订阅。仅用户明确同意本次费用与次数后才可设 `allowPaid:true`，调整后重新预览。不得替用户配置密钥或切换收费渠道。
+   仅发送获准的脱敏要点。严禁发送源码、路径、私有链接、身份信息、联系方式、秘密或完整对话。默认只用订阅。仅用户明确同意本次 DeepSeek 费用与次数后才可设 `allowPaid:true`，调整后重新预览。不得替用户配置密钥或切换收费渠道。
    Share only approved, sanitized points. Exclude code, paths, private links, identities, contact details, secrets and transcripts. Use subscriptions by default. Set `allowPaid:true` only after the user approves the scope and number of paid calls. Preview any change. Never set keys or switch billing channels for the user.
 
 4. **发送一次 / Send once**

@@ -195,6 +195,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       if(plan&&plan.reason!=='legacy'){
         const {domain,effort,reason,evidence}=plan;
         r.dispatch={domain,effort,reason,sources:evidence.count,sourceState:evidence.state};
+        if(plan.discussionPoints)r.dispatch.points={};
         if(plan.learning)r.dispatch.learning=plan.learning;
         if(plan.workload)r.dispatch.workload=plan.workload;
         if(plan.dsh&&members.includes('dsh')){
@@ -214,7 +215,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       r.stage='consulting';r.busy={pid:process.pid,kind:'consult',canStop};
       const started=Date.now();
       for(const id of members){
-        if(!['agy','claude','gpt','dsh'].includes(id))continue;
+        if(!['agy','claude','gpt','dsh',...require('./provider-list.cjs').ids].includes(id))continue;
         reserveCount(r.run,id,started,id==='dsh'?'deepseek-flash':models?.get(id)??null);
       }
       db.prepare('INSERT OR REPLACE INTO sent VALUES(?,?)').run(stamp,r.run);
@@ -245,7 +246,7 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       return d.reviewEffort;
     });
   }
-  function receipt(run,id,status,usage,slot=id,parts,issue,details){
+  function receipt(run,id,status,usage,slot=id,parts,issue,details,points){
     return tx(()=>{
       const r=read(run);
       const d=r.dispatch?.dsh,review=slot==='dsh.review';
@@ -265,11 +266,16 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       const valid=n=>Number.isSafeInteger(n)&&n>=0;
       const known=valid(usage?.input)&&valid(usage?.output)&&valid(usage.input+usage.output)&&
           (usage.cached===undefined||valid(usage.cached)&&usage.cached<=usage.input);
-      if(['agy','claude','gpt','dsh'].includes(id)){
+      if(['agy','claude','gpt','dsh',...require('./provider-list.cjs').ids].includes(id)){
         const saved=db.prepare('UPDATE advisor_counts SET ended=?,status=?,input=?,output=?,cached=? WHERE run=? AND agent=? AND status=?')
           .run(Date.now(),status,known?usage.input:null,known?usage.output:null,known?usage.cached??null:null,run,slot,'pending');
         need(saved.changes===1,'用量回执未能保存，请核对原任务，不要重发。');
         links.record(db,run,id,slot,known?usage:null,details);
+      }
+      if(r.dispatch?.points&&status==='ok'){
+        need(!review&&id===slot&&['agy','claude','dsh',...require('./provider-list.cjs').ids].includes(id)&&
+          require('./decisions.cjs').validKinds(points));
+        r.dispatch.points[id]=points;
       }
       if(review)d.reviewStatus=status;
       else{
@@ -354,6 +360,8 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
       return require('./steps.cjs').execute(d,{root,key,tx,read:owned,save,folder,summary,alive,seal,fingerprint,runCheck});
     if(handoff.actions.has(d.action))return tx(()=>handoff.execute(d,{db,root,key,read,save,folder,summary,fingerprint}));
     if(memory.actions.has(d.action))return tx(()=>memory.execute(d,{db,key}));
+    if(['habitStatus','habits','recallHabit','previewHabit','saveHabit','guidance'].includes(d.action))
+      return tx(()=>require('./habits.cjs').execute(d,{db,key}));
     if(d.action==='linkUsage')return tx(()=>links.link(db,root,d,owned,fresh));
     if(d.action==='check')return verify(d);
     if(d.action==='status'){
@@ -367,6 +375,14 @@ function project(root=process.cwd(),storage=path.join(fs.realpathSync.native(os.
     return tx(()=>{
       if(d.action==='begin')return summary(start(d.label));
       const r=owned(d.run);
+      if(['effects','previewEffects','saveEffects'].includes(d.action))
+        return require('./effects.cjs').execute(d,{db,key,r,current:()=>detail(r).stage});
+      if(['compare','checkPoint','combine'].includes(d.action))
+        return require('./decisions.cjs').action(d,r,db,save,id=>{
+          const other=owned(id);
+          need(other.owner?.host==='codex'&&!other.lastTransfer&&!other.busy,'请选本对话已完成的测试。');
+          return detail(other);
+        });
       if(d.action==='review'){
         if(r.backup)need(detail(r).stage==='verified','当前版本尚未通过验收或文件已变化。');
         return contributions.review(db,r,d);

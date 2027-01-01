@@ -4,6 +4,7 @@ const {root,sandbox,assert,fs,path,sim}=require('./fixtures.cjs');
 const {sha}=require('../lib/manifest.cjs');
 const {files}=require('../release.cjs');
 const releases=[
+  ['v1.3.1','c74bec9601b6a651f9e43cf086bdb9c70a2a710e','987f316601a455881fcd968dcf6334beef9984e324a70b59f47e317adad7b7d9'],
   ['v1.3.0','3a83591f2ae11f12b66cf2d951a76729b79e230c','e32021a0368cd0821929eb44a3e854e5264ce0c807fc06299bff53cdd2c92389'],
   ['v1.1.0','61084ba63e44f0ee826316a6313d79a4c7bdabf3','6bca162bf5bcde6f9e99080a63b5cb85cdc7c3dbbc7fe6547b332a6a27e6d02c'],
   ['v1.0.0','8b76b70c5deea83df759fcbb0289dfc06a45addc','ee074b86818d9b2acadb7b651177564c250177a2afc10a1c5293681658031ad6'],
@@ -17,7 +18,7 @@ function before(f,[version,base,original]){
     const p=path.join(dir,rel);
     fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,data,{flag:'wx'});
   }
-  // Full checkouts reproduce both original release ZIPs offline.
+  // Full checkouts reproduce original release ZIPs offline.
   if(fs.existsSync(path.join(root,'.git'))||process.env.CQ_RELEASE_CHECK==='1'){
     const get=rel=>cp.execFileSync('git',['-C',root,'cat-file','blob',base+':'+rel],
       {windowsHide:true,env:{...process.env,GIT_NO_LAZY_FETCH:'1',GIT_TERMINAL_PROMPT:'0'}});
@@ -26,8 +27,8 @@ function before(f,[version,base,original]){
       'install-macos.command','install-windows.cmd','lib/manifest.cjs',...Object.keys(JSON.parse(manifest))])write(p,get(p));
     write('manifest.json',manifest);
     if(version!=='v1.0.0')write('RELEASES.md',get('RELEASES.md'));
-    if(['v1.1.0','v1.3.0'].includes(version))for(const n of ['preferences.md','lib/settings-menu.cjs'])write(n,get(n));
-    if(version==='v1.3.0')write('lib/assignment-menu.cjs',get('lib/assignment-menu.cjs'));
+    if(['v1.1.0','v1.3.0','v1.3.1'].includes(version))for(const n of ['preferences.md','lib/settings-menu.cjs'])write(n,get(n));
+    if(['v1.3.0','v1.3.1'].includes(version))write('lib/assignment-menu.cjs',get('lib/assignment-menu.cjs'));
     assert.equal(sha(require(path.join(dir,'release.cjs')).archive()),original);
   }else{
     // Source ZIPs have no Git history. Use a previous managed skill layout for this local test.

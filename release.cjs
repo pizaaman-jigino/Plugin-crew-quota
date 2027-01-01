@@ -2,7 +2,7 @@
 // Reproducible, uncompressed ZIP. The only runtime payload is the hand-listed app and checked skill files.
 const fs=require('node:fs'),path=require('node:path'),{crc32}=require('node:zlib');
 const {load,sha,ensure}=require('./lib/manifest.cjs');
-const name='Plugin-crew-quota-v1.3.1', filename=name+'.zip';
+const name='Plugin-crew-quota-v1.4.0', filename=name+'.zip';
 const shell=['README.md','RELEASES.md','SECURITY.md','guide.md','preferences.md','LICENSE','install.cjs','install-macos.command','install-windows.cmd','manifest.json','lib/manifest.cjs','lib/settings-menu.cjs','lib/assignment-menu.cjs'];
 function files(root=__dirname){
   const index=new Map();
@@ -53,9 +53,8 @@ function build(out,platform){
   return {filename,sha256:sum,bytes:zip.length};
 }
 if(require.main===module){
-  // Keep the original two-platform archive available for compatibility checks.
   ensure(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='windows'),
-    'Windows: node release.cjs dist windows | macOS: source/build-release.sh');
+    'Build for Windows and macOS with node release.cjs dist. For Windows alone use node release.cjs dist windows.');
   console.log(JSON.stringify(build(path.resolve(process.argv[2]),process.argv[3])));
 }
 module.exports={archive,files,build,name,filename};

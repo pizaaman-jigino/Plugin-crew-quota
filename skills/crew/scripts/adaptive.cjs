@@ -20,7 +20,13 @@ function byDomain(db,domain,now=Date.now()){
     "AND json_extract(r.data,'$.dispatch.domain')=? "+
     "ORDER BY c.started DESC,c.rowid DESC LIMIT ?";
   const query=db.prepare(sql);
-  return ['agy','claude','gpt','dsh'].flatMap(agent=>query.all(agent,now-policy.days*DAY,now,now,domain,policy.limit));
+  const rows=['agy','claude','gpt','dsh'].flatMap(agent=>query.all(agent,now-policy.days*DAY,now,now,domain,policy.limit));
+  // Keep the estimator's original row contract and do not serialize run IDs.
+  let outcomes;
+  try{outcomes=require('./outcome-history.cjs').read(db,domain,now,policy)}
+  catch{outcomes={partial:true,rows:[]}}
+  Object.defineProperty(rows,'outcomes',{value:outcomes});
+  return rows;
 }
 function read(root,storage,domain){
   const base=storage||path.join(fs.realpathSync.native(os.homedir()),'.crew-quota','state');
@@ -30,8 +36,12 @@ function read(root,storage,domain){
   for(const part of file.slice(here.length).split(path.sep)){
     here=path.join(here,part);
     const s=fs.lstatSync(here,{throwIfNoEntry:false});
-    if(!s)return [];
+    if(!s)return Object.defineProperty([],'outcomes',{value:{rows:[],partial:false}});
     if(s.isSymbolicLink()||(here===file?(!s.isFile()||s.nlink!==1):!s.isDirectory()))throw Error('unsafe path');
+  }
+  for(const suffix of ['-wal','-shm','-journal']){
+    const s=fs.lstatSync(file+suffix,{throwIfNoEntry:false});
+    if(s&&(s.isSymbolicLink()||!s.isFile()||s.nlink!==1))throw Error('unsafe sidecar');
   }
   const db=new DatabaseSync(file,{readOnly:true,timeout:700});
   try{

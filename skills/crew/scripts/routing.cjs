@@ -19,8 +19,35 @@ const ideas=/创意|脑暴|发散|灵感|起名|取名|设定|世界观|剧情|�
 const lookup=/市场(?:调研|调查|份额|规模|数据|行情)|竞品(?:调研|分析|对比)|(?:资料|数据|原始|信息|可靠|引用)来源|(?:引文|引用|出处)核验|给出(?:链接|出处|来源)|查(?:一下|看)?(?:资料|官网|文档|原文)|(?:上网|网上|联网).{0,5}(?:查|搜|核|找|调研)|(?:搜索|搜一下|检索|查证|事实核查)|(?:最新|实时|现行|当前|今年|本周|今天|今日|现在).{0,16}(?:消息|新闻|版本?|发布|价[格钱]|政策|申请条件|要求|规定|资料|费率|数据|汇率|行情|利率|截止日期|时间表|多少钱)|官方(?:文档|公告)|[核查]实.{0,8}(?:事实|来源|新闻|报价|政策)|\b(?:fact[- ]check|market research|official docs|latest (?:version|price|news)|web search)\b/i;
 const naming=/(?:起|取|想)(?:一?个|几个|三[个种]|一?组)?(?:项目|产品|角色|人物|中文|英文)?名(?:字|称)?|命名建议/;
 const needsMath=/一共(?:几|多少)|总共(?:几|多少)|推导.{0,4}公式|计算.{0,10}(?:合计|开支|总额|上限|利润)|每(?:份|日|月|人).{0,12}\d/;
+// "Design the title style" is typography. "Come up with a title" is copy.
+// Look only at the requested operation. A quoted example is not a new action.
+function titleDesign(text){
+  const request=text.replace(/“[^”\n]*”|「[^」\n]*」|《[^》\n]*》|"[^"\n]*"/gu,' ')
+    .replace(/(?:不(?:需要|要|用|必)|无需|别|不改|保留|保持|忽略|跳过)[^，,。；;！!\n]{0,36}/gu,' ');
+  // The visual attribute must describe the heading, not the subject of a
+  // requested headline (e.g. “给颜色心理学一文想一个新标题”).
+  const heading=/(?:标题|题头|标语|口号|宣传语|广告语|主标|副标|题字|刊名)/u;
+  const attribute=/(?:样式|字样|字形|字重|字号|字体|文字大小|大小|行高|行距|字距|间距|配色|颜色|对齐|居中|加粗|排版|布局|视觉效果|阴影|描边|粗细|留白|渐变|圆角|背景色|图标|动画|换行|字色|斜体|下划线|字型|字号大小)/u;
+  const visual=request.split(/[，,。？！!?\n；;]/u).some(clause=>{
+    const subject=heading.exec(clause);
+    if(!subject)return false;
+    const tail=clause.slice(subject.index+subject[0].length);
+    const attr=attribute.exec(tail);
+    if(attr&&attr.index<=20){
+      const link=tail.slice(0,attr.index);
+      if(!/(?:关于|围绕|介绍|讲述|体现|解释|反映|以便|不能|无需|不改|写一|包含|话题|代表|描写)/u.test(link)&&
+        !/^(?:不变|保持原样|不用改|不需要改)/u.test(tail.slice(attr.index+attr[0].length)))return true;
+    }
+    if(/(?:设计|绘制|制作).{0,15}(?:带有|含有|包含).{0,6}标题.{0,4}(?:海报|封面|页面|横幅)/u.test(clause))return true;
+    const before=clause.slice(0,subject.index);
+    return /(?:排版|加粗|居中|对齐|放大|缩小|加亮|调大|调小|调整字号|用粗体显示)(?:这个|这行|这个页面的|一下|全部|所有|副|主|大|小|\s){0,4}$/u.test(before);
+  });
+  const en=/\b(?:title|heading|headline|slogan|tagline)(?:\s+text)?[\s-]+(?:styles?|styl(?:e|ing)|font|typography|typeface|spacing|colou?r|layout|size|alignment|weight)\b|\b(?:font|typography|typeface|spacing|colou?r|alignment|styling) (?:of|for) (?:the )?(?:title|heading|headline)\b/i;
+  return visual||en.test(request);
+}
 function classify(task){
   const text=routingText(task);
+  const visual=titleDesign(text);
   const arithmetic=numeric.test(text)||needsMath.test(text)||/加起来.{0,6}(?:多少钱|总额|合计)/u.test(text);
   const verify=checks.test(text)||arithmetic||/查漏补缺|有没有遗漏|前后矛盾|逻辑问题|校验数据/.test(text);
   const needsSources=lookup.test(text);
@@ -34,7 +61,8 @@ function classify(task){
   else if(verify)domain='review';
   else if(ideas.test(text))domain='ideas';
   else domain='general';
-  return {domain,verify,needsSources};
+  if(visual&&!verify&&!needsSources&&!['code','study','numbers'].includes(domain))domain='design';
+  return {domain,verify,needsSources,...(visual?{titleDesign:true}:{})};
 }
 function requireValue(value,publicMessage='派工设置不正确，未请求顾问。 / Invalid plan. No requests sent.'){
   if(!value)throw Object.assign(Error(publicMessage),{publicMessage});
@@ -81,6 +109,7 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
   const gemini=require('./gemini-policy.cjs');
   const focusMode=!legacy&&!manual&&route==='auto'&&!preferred&&gemini.choice(input,profile).mode==='creative';
   const topic=focusMode&&gemini.intent(input,domain,detected,evidence);
+  if(topic&&detected.titleDesign)topic.ideas=false;
   const creative=!!(topic?.ideas&&workload!=='bulk');
   const analysis=topic?.deep||workload==='mixed'&&domain!=='ideas';
   const pinned=Array.isArray(files)&&files.some(x=>x?.owner||x?.reviewer);
@@ -150,6 +179,9 @@ function select(input,providers,effort,evidence,{legacy=false,settings,profile}=
     if(fallback){selected=[fallback];reason='subscription-only';}
   }
   if(!selected.length)reason='host-only';
+  // A visually specialized slot must never be exchanged for a writing slot
+  // because one subscription is running low. Leave named roles untouched.
+  if(detected.titleDesign&&reason==='specialist'&&!manual&&!preferred)reason='visual-design';
   if(custom)selected=[first,...selected.filter(id=>id!==first)];
   return {domain,effort,reason,selected,skipped:available.filter(id=>!selected.includes(id)),
     ...(creative&&selected.includes('agy')&&!input.work?{ideasOnly:true}:{}),

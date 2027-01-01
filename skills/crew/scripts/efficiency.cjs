@@ -37,7 +37,8 @@ function counts(plan,input){
   const followUp=Number(!!plan.dsh?.review);
   const held=plan.duties?.needsChoice?'choose-roles':plan.setupPending?'setup':plan.evidence.state==='needed'?'sources':
     plan.claudeCode&&input.allowClaudeCode!==true?'confirm-claude-code':null;
-  return {initial,followUp,max:initial+followUp,paidInitial:first.dsh??0,paidMax:(first.dsh??0)+followUp,
+  const paid=(plan.participants?.paid.length||0);
+  return {initial,followUp,max:initial+followUp,paidInitial:(first.dsh??0)+paid,paidMax:(first.dsh??0)+paid+followUp,
     byAdvisor:first,held,optional:plan.efficiency?.optional.length??0};
 }
 module.exports={modes,apply,counts};

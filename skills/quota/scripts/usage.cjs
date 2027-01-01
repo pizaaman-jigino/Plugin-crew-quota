@@ -8,7 +8,8 @@ const {contributionStats}=require('../../crew/scripts/contributions.cjs');
 const {memberFor}=require('../../crew/scripts/dsh-work.cjs');
 const idPattern=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
-const agents=['agy','claude','gpt','dsh'];
+const list=require('../../crew/scripts/provider-list.cjs');
+const agents=['agy','claude','gpt','dsh',...list.ids];
 const states=['ok','pending','unknown','unavailable','failed','cancelled','truncated'];
 const pricing={currency:'CNY',model:'deepseek-flash',asOf:'2026-12-26',
   source:'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/',actualBill:false};
@@ -83,7 +84,20 @@ function totals(rows,partial=false,performance=false){
         m.performance.extraDelivered=allCalls.delivered-m.performance.delivered;
         m.performance.elapsedMs=allCalls.elapsedMs;
       }
-      m.billing=id!=='dsh'?'subscription':reported>unpriced?'estimated':'unknown';
+      m.billing=list.known(id)?(list.local(id)?'local':'unknown'):id!=='dsh'?'subscription':reported>unpriced?'estimated':'unknown';
+    }
+    if(list.known(id)){
+      m.billing=list.local(id)?'local':'unknown';
+      m.balance=null;
+      if(list.paid(id))unpriced=reported;
+      // Never group missing usage under zero tokens. Bound the model labels
+      // taken from imported local receipts and do not trust arbitrary fields.
+      const counts=new Map();
+      for(const row of entries){
+        const model=list.validModel(id,row.model)?row.model:'unknown';
+        counts.set(model,(counts.get(model)||0)+1);
+      }
+      m.models=[...counts].map(([model,records])=>({model,records}));
     }
     if(unpriced)m.unpriced=unpriced;
     if(reported){

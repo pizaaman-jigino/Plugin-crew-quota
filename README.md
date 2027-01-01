@@ -1,6 +1,15 @@
 # Plugin-crew-quota
 
-**选择系统，直接下载 ZIP** · Choose your download
+[中文](#中文) · [English](#english)　|　[个人设置 · Preferences](preferences.md)　|　[安装指南 · Setup](guide.md)　|　[隐私 · Privacy](SECURITY.md)
+
+**[下载 v1.4.0 · Windows / macOS · Download](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip)**　[SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip.sha256)
+
+用现有的 AI 聊天窗口，按需请其他助手帮忙。需要 [Node.js 24](https://nodejs.org/)。
+
+Work with other assistants in your usual chat. Install [Node.js 24](https://nodejs.org/) first.
+
+<details>
+<summary>旧版一键安装包，内置 Node.js，未包含 1.4 功能 · Earlier installers with bundled Node.js</summary>
 
 | Windows | macOS |
 | :---: | :---: |
@@ -14,26 +23,19 @@
 
 Mac 一键版尚未经过 Apple 公证，首次打开可能受到系统拦截。[Mac 安装说明](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos) · [Mac setup in English](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)
 
-[中文](#中文) · [English](#english)　|　[个人设置 · Preferences](preferences.md)　|　[安装指南 · Setup](guide.md)　|　[隐私 · Privacy](SECURITY.md)
+These installers ship the earlier skill versions. Windows is unsigned and the macOS app is not notarized. Keep system protections on. [Windows setup](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [macOS setup](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-macos)
+
+</details>
 
 ## 中文
 
-Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。说“调整 Gemini 分工”就能更改。项目接力和 DeepSeek 批量处理照常可用。[版本说明](RELEASES.md#中文)
+在你正在用的 Codex、Claude Code 或 Antigravity 里说一句“大家一起讨论一下”，**Crew** 会邀请你选好的助手各自给意见。拿定主意后，说“用第二个办法”，让当前助手接着做。**Quota** 帮你看大家用了多少额度。
 
-**Crew** 让你正在用的 AI 牵头，邀请其他助手提建议。**Quota** 让你按项目查看这些助手的用量和预估费用。
+### 安装与第一次试用
 
-### 安装后试一试
-
-- **Windows** · [下载一键安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip)，解压后双击 `Crew-Quota.exe`，选择应用。选「不使用 DeepSeek」即可完成，或选「接入 DeepSeek」在本机录入密钥。以后可重新打开安装器更改。
-- **macOS** · [下载安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip)，解压并打开 `Crew + Quota.app`。可选择「不使用 DeepSeek」，以后重新打开安装器即可接入。
-- 安装后，在项目里新开对话，按下表试一句「先看分工」。**预览不会联系其他助手。**
-
-<details>
-<summary>旧版脚本与 Mac 上的 Claude Code 或 Antigravity 安装</summary>
-
-使用 [旧版通用脚本包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip)（[校验文件](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)）。脚本版需先安装 Node.js 24，解压后在 Mac 运行 `install-macos.command`，在 Windows 运行 `install-windows.cmd`。下文的编号菜单适用于脚本安装器。
-
-</details>
+1. 安装 Node.js 24，下载 [Plugin-crew-quota-v1.4.0.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip)（[SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip.sha256)），完整解压。
+2. Windows 打开 `install-windows.cmd`，Mac 打开 `install-macos.command`，按提示选择平时用的应用。也可在解压目录运行 `node install.cjs`。如果提示已存在其他安装，先保留原件并查看[升级说明](guide.md#中文)。
+3. 在项目里新开对话。先试预览，看看会请谁、发哪些内容。预览不会联系其他助手。
 
 | 你用的应用 | 先看分工 | 查项目用量 |
 | --- | --- | --- |
@@ -41,6 +43,18 @@ Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。�
 | Claude Code 或 Antigravity | `/crew 只预览，帮我润色一则读书会通知` | `/quota 看本项目用量` |
 
 你可以先看会请谁、会分享哪些要点，再决定是否继续。Crew 会排除主持人和同系列模型。不确定当前模型时，Crew 会先向你确认。暂时没有可用顾问时，当前助手仍可独立完成任务。
+
+### 你可以这样说
+
+| 想做的事 | 试着说 |
+| --- | --- |
+| 用已有套餐 | `$crew 看看有哪些助手，这次只用订阅` |
+| 自己加人 | `$crew 加一个千问，平时帮我核对数字` |
+| 各自出主意 | `$crew 大家一起讨论一下，读书会第一场办什么活动？先给建议` |
+| 选一条继续做 | `$crew 采用第二个点子，先写一版邀请函` |
+| 换台电脑 | `$crew 整理这次定下来的事，只导出一份接力摘要给我确认` |
+
+可选 Grok、千问、Kimi、GLM、Ollama 和 LM Studio。每个助手都能单独开关，按量接口要本人确认。Codex 主持时，还可以记录哪条建议实际管用，给同类创意工作分工时参考近期余量。接力按需开启，文件夹由你选。[新助手设置](skills/crew/providers.md) · [版本说明](RELEASES.md#中文)
 
 ### 让助手分担重复工作
 
@@ -63,22 +77,13 @@ Gemini 用中档发散创意，Codex 和 Claude 负责深入分析与复核。�
 
 ## English
 
-Gemini brainstorms at Medium. Codex and Claude handle deeper analysis and review. Say “Change Gemini’s role” to customize it. Hand off projects and delegate approved batches to DeepSeek as before. [Release notes](RELEASES.md#english)
-
-**Crew** lets the AI you already use ask other assistants for a second opinion. **Quota** tracks those requests and estimates costs by project.
+Use **Crew** in Codex, Claude Code or Antigravity to ask selected assistants for independent suggestions. Choose the parts you want and let your current assistant continue. **Quota** reports usage by project.
 
 ### Get started
 
-- **Windows** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip), extract it and open `Crew-Quota.exe`. Choose your app, then **不使用 DeepSeek** to skip or **接入 DeepSeek** to save a key. Node.js is included. Windows may display a security warning because the installer is unsigned. [Source](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · [Previous Windows release](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.1-windows)
-- **macOS** · [Download ZIP](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1-macos/Plugin-crew-quota-v1.3.1-macos.zip) for Codex on macOS 13.5 or later. Unzip and open `Crew + Quota.app`. Node.js is included. Choose **不使用 DeepSeek** to skip the API key. You can reopen the installer later. This build is not notarized and macOS may block it.
-- Start a new chat in a project and try a preview below. **Previews never contact other assistants.**
-
-<details>
-<summary>Legacy scripts and Mac setup for Claude Code or Antigravity</summary>
-
-Use the [original script package](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip) ([checksum](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.1/Plugin-crew-quota-v1.3.1.zip.sha256)). These scripts require Node.js 24. Extract and run `install-macos.command` on Mac or `install-windows.cmd` on Windows. Numbered options below apply to the script installer.
-
-</details>
+1. Install Node.js 24, download [Plugin-crew-quota-v1.4.0.zip](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip) ([SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip.sha256)) and extract the whole folder.
+2. Run `install-windows.cmd` on Windows or `install-macos.command` on macOS. You can also run `node install.cjs` in the extracted folder. Choose your usual host. If you already have another installation, read [Update or undo](guide.md#english) first.
+3. Open a new chat in your project. A preview shows the proposed participants without contacting them.
 
 | Your app | Preview a task | Check project usage |
 | --- | --- | --- |
@@ -86,6 +91,18 @@ Use the [original script package](https://github.com/pizaaman-jigino/Plugin-crew
 | Claude Code or Antigravity | `/crew Preview only. Help me polish a book club invitation.` | `/quota Show usage for this project` |
 
 Review the proposed advisors and the summary before you decide whether to proceed. Crew excludes the host and its model family. If the active model is unclear, it asks you to confirm. If no advisors are available, your assistant can still work on its own.
+
+### Try it in a chat
+
+| Goal | Example |
+| --- | --- |
+| Use subscriptions | `$crew Show my assistants. Use subscriptions only.` |
+| Add an advisor | `$crew Add Qwen to check numbers.` |
+| Hear different views | `$crew Everyone, suggest an activity for our first book club meeting. Advice only.` |
+| Reuse a suggestion | `$crew Take the second idea and draft an invitation.` |
+| Continue elsewhere | `$crew Prepare a summary of our decisions for me to check before export.` |
+
+Grok, Qwen, Kimi, GLM, Ollama and LM Studio are optional. Enable each separately and approve metered use for each task. In Codex, confirmed outcomes and recent capacity can inform simple creative assignments. You choose if and where to transfer a summary. [Provider setup](skills/crew/providers.md) · [Release notes](RELEASES.md#english)
 
 ### Share repetitive work
 

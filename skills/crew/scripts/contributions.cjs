@@ -1,7 +1,7 @@
 'use strict';
 // Only finalized work can be scored. Never infer that delivery, agreement,
 // token count or a passing test means that an advisor was useful.
-const ids=['agy','claude','gpt','dsh'];
+const ids=['agy','claude','gpt','dsh',...require('./provider-list.cjs').ids];
 function requireValue(value,message='请逐人填写是否采纳、是否关键纠错，只接受明确的判断。'){
   if(!value)throw Object.assign(Error(message),{publicMessage:message});
 }

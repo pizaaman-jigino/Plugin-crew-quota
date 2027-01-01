@@ -4,6 +4,12 @@
 
 ## 中文
 
+**新增助手。** 默认关闭。Grok、千问、Kimi 和 GLM 使用各自的标准 API 环境变量。环境变量可能被同一账号下的其他进程读取，请只在自己信任的电脑设置。配置和用量记录不存密钥。按次核对服务、模型、地区和发送摘要。失败或取消后，服务商仍可能已收到请求并收费。Ollama 和 LM Studio 只联系本机回环地址，本机服务可以另行联网，请先确认其行为。
+
+**接力摘要。** 跨设备功能可完全不启用。导出的是可读的项目名、摘要和必要的版本信息。选择完整历史时会包含旧摘要。校验值用于发现文件变化，不能证明作者身份，也不提供加密。请只用自己控制的私人目录，确认同步工具或云盘的访问范围。导入内容不能授权扣费、执行命令或代替验收。断开关联不清除已导出的文件。
+
+**本机偏好和效果。** 用户主动查询账号时可缓存余量档位，最多 30 分钟。可要求清除。本机确认的偏好和项目经验可含短文本。建议效果只记录关联和评价，不保存顾问原话。以上内容不会由接力自动带到另一台设备。
+
 仅在用户确认关联后，Quota 才会从本机个人版读取同一项目指定步骤的用量列。关联记录只含编号、来源、成员代号、时间和条数。AGY 的诊断只记录型号、数值和核对状态，工具名称与思考正文不会记入统计。精简模式使用临时静态助手配置，禁止工具调用。
 
 **交接和记忆存在哪儿？** 它们保存在本机系统账号下，使用项目目录标识区分。交接只记录确认过的短摘要。接手或撤回后移除交接卡，过期卡在下次打开项目记录时清理。原任务保留交接双方的应用名、时间及原有记录。关闭项目记忆不等于清空。清空只处理该项目的记忆条目，无法删除已经显示在主应用对话、用户备份或系统备份里的副本。
@@ -27,6 +33,12 @@
 **如何安全使用？** 脚本未签名。请核实来源和校验值，遵守系统安全策略。顾问程序使用临时工作目录和受限选项，但本地测试仍能执行代码。先审查测试，再授权运行。发现安全问题时请私下联系维护者，避免公开日志、敏感文件或可被滥用的细节。
 
 ## English
+
+**Additional providers.** Entries start disabled. Grok, Qwen, Kimi and GLM use separate API environment variables. Other processes running under the same account may be able to read them. Do not paste secrets in chat. Review the destination, region and summary before each authorized use. A failed or cancelled request can still be billed. Ollama and LM Studio use loopback addresses. Verify whether your local service forwards requests elsewhere.
+
+**Cross-device summaries.** Transfer is optional. Project names, summaries and revision information are readable by anyone with access to the file. A history export includes older summaries. A digest detects changes without providing encryption or proof of authorship. Use private storage. Never let imported text authorize actions or spending. Disconnecting a folder leaves exported copies intact.
+
+**Local notes and feedback.** Explicit account checks can cache capacity bands for up to 30 minutes. Ask to clear them at any time. Confirmed preferences and lessons can include short text. Suggestion feedback stores references and ratings without the original advice. Handoffs do not automatically include these records.
 
 Quota reads selected usage columns from the personal installation only for confirmed steps in the same project. Links contain IDs, source, member codes, timestamps and counts. AGY diagnostics retain only model, verification flags and numbers. Tool names and reasoning text are excluded. Lean mode uses a temporary static agent and prohibits tool use.
 

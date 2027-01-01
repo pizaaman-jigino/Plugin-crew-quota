@@ -20,6 +20,10 @@ node "$HOME/%%DIR%%quota.cjs" OPTION
 | OPTION | 中文 | English |
 | --- | --- | --- |
 | `--summary` | 单独输入 %%TRIGGER%% 时按个人偏好查本机记录，默认当前项目。 | Default local summary using the saved scope, initially this project. |
+| `--providers` | 只看选用的新助手和配置情况，不查余额或探测服务。 | Show optional provider status locally. No balance query or service probe. |
+| `--capacity` | 只看上次查询留下的本机余量档位，过期视为未知。 | Show recent local capacity bands. Missing and expired entries are unknown. |
+| `--clear-capacity` | 仅在用户要求清除时使用。 | Clear the local bands only on explicit request. |
+| `--effects` | Codex 主持的讨论中已确认的建议效果。默认本对话，按要求加 `--project` 或 `--all`。 | Confirmed feedback in Codex, scoped to the current chat unless `--project` or `--all` is requested. |
 | `--settings` | 查看或调整用量偏好，操作见下方。 | View or change local quota preferences as described below. |
 | `--usage --project` | 只查当前项目。末尾可加任务编号。 | This project only. Append a run ID if needed. |
 | `--usage` | 本机所有项目的今天和本周，最近一单仍限当前项目。 | All local projects today and this week. The latest run stays scoped to this project. |
@@ -52,3 +56,9 @@ For `--settings` follow [the local settings steps](../crew/settings.md). Quota c
 
 - 多步骤任务用 `--usage --project` 后加已确认的主任务编号。看 `last.linkedSteps` 和 `missingLinked`。只合并明确关联的本项目回执。不得与子步骤再次相加。用 `execution.detail` 区分会话初始化、最终回报和缺报。思考数据缺失就写未知，不能用可见字数倒推。工具数量仅代表客户端列出的数量。
 - For a grouped task, follow `--usage --project` with its confirmed parent ID. Check `last.linkedSteps` and `missingLinked`. Never add child numbers to a grouped total. Distinguish CLI initialization, final model reporting and missing details via `execution.detail`. Never infer thinking from answer length or tool overhead from listed tools.
+
+## 新助手与余量 / Extra assistants and remaining capacity
+
+Grok、千问、Kimi、GLM 只统计能核对的回执。没有实际单价或余额就写未知。Ollama、LM Studio 按本机接口单列，不承诺背后的服务免费。记录按模型区分，别把它们与成员总量相加。用户主动查账号时，本机可保留部分余量的档位，最多 30 分钟。独立 Claude Code 与 AGY 里的 Claude 分开。见 [Crew 的分工依据](../crew/smart-routing.md)。
+
+Report usage only from available receipts. Optional API balances and prices remain unknown. A loopback endpoint can have its own charges. Model totals are already included. Explicit account queries may save coarse capacity bands locally for up to 30 minutes. Never combine standalone Claude Code with AGY’s Claude.

@@ -8,6 +8,8 @@ function models(plan){
     if(id==='agy')result.set(id,require('./agy.cjs').modelFor(plan.gemini?.effort??plan.effort,plan.shortText));
     if(id==='claude')result.set(id,plan.claudeCode?'claude-code-default':require('./agy.cjs').claudeModelFor(plan.effort));
     if(id==='dsh')result.set(id,'deepseek-flash');
+    const configured=plan.participants?.members.find(m=>m.id===id);
+    if(configured)result.set(id,configured.model);
   }
   return result;
 }
@@ -18,7 +20,9 @@ function reference(plan,history){
     const rows=history(plan.domain);
     for(const [id,model] of models(plan)){
       const sample=[];
-      for(const r of rows){
+      const samples=require('./provider-list.cjs').known(id)?
+        require('./provider-store.cjs').recent(process.cwd(),plan,id,model):rows;
+      for(const r of samples){
         if(r.agent!==id||r.model!==model||r.effort!==plan.effort||r.work||r.workload||
           r.status!=='ok'||r.final!=='ok'||id==='dsh'&&r.reasoning!==plan.dsh?.reasoning)continue;
         if(![r.input,r.output,r.input+r.output].every(n=>Number.isSafeInteger(n)&&n>=0)||

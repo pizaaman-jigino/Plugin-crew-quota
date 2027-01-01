@@ -21,7 +21,10 @@ function row(name, remaining, reset) {
   const date = typeof reset === 'string' && /^\d{4}-\d\d-\d\dT/.test(reset) ? Date.parse(reset)
     : Number.isSafeInteger(reset) && reset > 0 ? reset * (reset < 1e11 ? 1000 : 1) : NaN;
   const item = { name, remaining: Math.round(remaining * 100) / 100 };
+  // The display may round 0.004% down to zero. Do not turn that into a hold.
+  Object.defineProperty(item,'routingRemaining',{value:remaining});
   if (Number.isFinite(new Date(date).getTime())) item.reset = new Date(date).toISOString();
+  else if(reset!=null)Object.defineProperty(item,'routingInvalid',{value:true});
   return item;
 }
 
@@ -46,6 +49,9 @@ function codexWindows(result) {
     }
   }
   append(main, '');
+  // Never turn an unreadable primary/weekly window into apparent spare room.
+  if(['primary','secondary'].some(k=>main?.[k]!=null&&quota(main[k].usedPercent)===undefined))
+    for(const w of windows)if(!w.routingInvalid)Object.defineProperty(w,'routingInvalid',{value:true});
   let other = 0;
   for (const [id, group] of Object.entries(map)) {
     if (id === 'codex' || id === main?.limitId) continue;
@@ -63,19 +69,28 @@ function agyWindows(result) {
     if (!Array.isArray(group?.buckets)) continue;
     const id = group.name || group.label || group.id || '';
     const gemini = /^gemini(?: [2-9](?:\.\d+)?(?: (?:argon|neon|flash|pro))?)?$/i.test(id) ? id : 'Gemini';
-    const label = /gemini/i.test(id) ? gemini : /claude/i.test(id)
+    const mixed=/gemini/i.test(id)&&/claude/i.test(id);
+    const label = mixed ? 'Gemini / Claude'+(/gpt/i.test(id)?' / GPT':'') : /gemini/i.test(id) ? gemini : /claude/i.test(id)
       ? (/gpt/i.test(id) ? 'Claude / GPT' : 'Claude') : /gpt/i.test(id) ? 'GPT' : '额度组 ' + (i + 1);
+    const groups=[];
+    if(/gemini/i.test(id)&&(!/(?:carbon|flash|argon|pro\b|[23]\.\d)/i.test(id)||/neon/i.test(id)))groups.push('agy');
+    if(/claude/i.test(id)&&!/claude[- ]?code/i.test(id)&&(!/(?:opus|haiku)/i.test(id)||/sonnet/i.test(id)))groups.push('claude');
+    let missing=false;
+    const first=windows.length;
     for (const [j, b] of group.buckets.entries()) {
       const fraction = quota(b?.remaining_fraction ?? b?.remainingFraction, 1);
       const remaining = fraction === undefined
         ? quota(b?.remaining_percent ?? b?.remainingPercent ?? b?.remaining_percentage)
         : fraction * 100;
-      if (remaining === undefined) continue;
+      if (remaining === undefined) { missing=true;continue; }
       const window = b.window || b.label || b.name || b.id || '';
       const name = /(?:^|[ _-])(?:five|5)[_ -]?h(?:ours?)?(?:$|[ _-])/i.test(window) ? '5 小时'
         : /(?:^|[ _-])(?:weekly|(?:seven|7)[_ -]?d(?:ays?)?)(?:$|[ _-])/i.test(window) ? '7 天' : '额度 ' + (j + 1);
-      windows.push(row(label + ' · ' + name, remaining, b.reset_time ?? b.resetTime ?? b.resets_at));
+      const item=row(label + ' · ' + name, remaining, b.reset_time ?? b.resetTime ?? b.resets_at);
+      Object.defineProperty(item,'routingGroups',{value:groups});
+      windows.push(item);
     }
+    if(missing)for(const w of windows.slice(first))if(!w.routingInvalid)Object.defineProperty(w,'routingInvalid',{value:true});
   }
   return windows;
 }
@@ -196,4 +211,4 @@ async function agy(start=launch,seconds=45){
   if(!Number.isInteger(seconds)||seconds<15||seconds>300)throw Error('Invalid AGY timeout');
   return query('agy',start,seconds);
 }
-module.exports={codex,agy,reasonFor};
+module.exports={codex,agy,reasonFor,codexWindows,agyWindows};

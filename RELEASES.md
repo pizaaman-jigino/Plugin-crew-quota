@@ -4,6 +4,14 @@
 
 ## 中文
 
+### v1.4.0 · 自选助手和跨设备接力
+
+- 在熟悉的聊天窗口里听取不同意见，选中已有建议可以直接继续。Codex 主持的讨论可核对分歧、组合建议和登记实际效果。
+- 可分别添加 Grok、千问、Kimi、GLM、Ollama 和 LM Studio。新助手默认关闭。按量接口按本轮名单授权，缺少用量或单价时标为未知。
+- 本机可按范围保存回答偏好、项目经验和建议效果。简单创意工作在两个合适的订阅人选中可参考近期余量和实际反馈。
+- 跨设备只传确认过的摘要。支持手动文件、自选目录和有合适连接器的私人 Google 云端硬盘。
+- [通用脚本包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip.sha256) · Windows 和 macOS 需要 Node.js 24。下方的旧版一键安装包保持原版本。
+
 ### 分平台下载
 
 - [v1.3.2-windows](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/tag/v1.3.2-windows) · [Windows 安装包](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-v1.3.2-windows.zip.sha256) · [Source](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.3.2-windows/Plugin-crew-quota-source-v1.3.2-windows.zip) · 正式版，解压后双击 `Crew-Quota.exe`，内置 Node.js，DeepSeek 密钥可跳过，未签名。Windows x64 已通过安装、跳过、模拟密钥加密保存、重开与停用测试。
@@ -49,6 +57,14 @@
 Windows 和 macOS 首版支持 Codex、Claude Code、Antigravity。Crew 根据主持平台选择其他顾问。Quota 按项目统计顾问用量。历史版本继续使用发布时的包名和校验值。
 
 ## English
+
+### v1.4.0 · Bring your own assistants and resume on another device
+
+- Ask for independent views and reuse earlier suggestions. Codex can check disagreements, combine specific points and track their outcomes.
+- Choose Grok, Qwen, Kimi, GLM, Ollama or LM Studio. Each starts disabled. Approve metered services by name for the current request. Missing usage and prices stay unknown.
+- Save preferences and project lessons within the requested scope. Recent capacity and confirmed feedback can guide interchangeable subscription choices for simple creative work.
+- Transfer an approved progress summary manually, through a chosen folder, or with a compatible private Google Drive connector.
+- [Universal script package](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip) · [SHA-256](https://github.com/pizaaman-jigino/Plugin-crew-quota/releases/download/v1.4.0/Plugin-crew-quota-v1.4.0.zip.sha256) · Requires Node.js 24 on Windows and macOS. The bundled installers below remain at their previous versions.
 
 ### Downloads by platform
 
